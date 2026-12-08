@@ -249,3 +249,5 @@ const BOOK = [
   { k: "lylo", label: "숙소: 라일로 크라이스트처치", ev: [] },
   { k: "insure", label: "여행자 보험 증권번호·연락처", ev: [] },
 ];
+
+export { PLACES, FOOD, SIGHTS, REGION, DAYS, FLIGHTS, STAYS, BUDGET, SOUVENIR, TIPS, MED_STEPS, ADDR, PHRASES, DOC_MAIN, BOOK };
