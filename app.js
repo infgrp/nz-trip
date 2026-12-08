@@ -384,8 +384,9 @@ async function vToday() {
   if (SIMPOS()) h += `<div class="card glass" style="padding:12px 16px"><div class="row"><span>📍 가상 위치: <b>${esc((PLACES[SIMPOS().k] || {}).ko || "")}</b><div class="tiny">실제 위치가 아니에요. 여행 중에는 꼭 끄세요.</div></span><span class="sp"></span><button class="btn sm soft" id="simPOff">실제 위치</button></div></div>`;
   if (state === "pre") {
     const dd = Math.ceil((TRIP[0].start - t) / DAY);
-    h += `<div class="card glass"><div class="muted small">2027. 2. 13(토) – 2. 21(일) · 퀸스타운 4박 · 테카포 2박 · 크라이스트처치 1박</div>
-      <div class="row" style="margin-top:6px"><div style="font-size:44px;font-weight:850;letter-spacing:-.03em">D-${dd}</div><div class="muted">출발까지</div></div>
+    h += `<div class="card glass hero"><span class="pill acc">2027. 2. 13(토) – 2. 21(일)</span>
+      <div class="row" style="margin-top:12px;align-items:flex-end"><div class="dd">D-${dd}</div><div class="muted" style="padding-bottom:8px;font-weight:700">출발까지</div></div>
+      <div class="small" style="margin-top:8px;font-weight:700">퀸스타운 4박 · 테카포 2박 · 크라이스트처치 1박</div>
       <p class="small muted" style="margin:6px 0 0">여행 중에는 이 화면이 그날 일정, 다음 교통, 챙길 것, 가까운 맛집을 자동으로 보여 줘요.</p>
       <div class="btns"><button class="btn soft sm" data-tab="plan">일정 미리 보기</button><button class="btn soft sm" data-tab="move">교통·알람 설정</button></div></div>`;
     h += packCard(DAYS[0], "✅ 출발 전 체크리스트");
@@ -394,8 +395,8 @@ async function vToday() {
     h += `<div class="card glass"><h2>🎉 다녀왔어요!</h2><p class="muted">환갑 여행을 무사히 마쳤어요. 일정과 체크리스트는 그대로 남아 있어요.</p></div>`;
   } else {
     const R = REGION[day.region] || {};
-    h += `<div class="card glass"><div class="row"><span class="pill acc">${day.label}</span><span class="muted small">${md(day.start + 6 * HOUR, day.off)} · ${esc(R.n || "")}</span></div>
-      <h2 style="margin-top:8px">${esc(day.title)}</h2>${day.stay ? `<div class="muted small">🏨 오늘 밤: ${esc(day.stay)}</div>` : ""}<div id="wxbox"></div></div>`;
+    h += `<div class="card glass hero"><div class="row"><span class="pill acc">${day.label}</span><span class="muted small" style="font-weight:700">${md(day.start + 6 * HOUR, day.off)} · ${esc(R.n || "")}</span></div>
+      <h2 style="margin-top:10px">${esc(day.title)}</h2>${day.stay ? `<div class="muted small">🏨 오늘 밤: ${esc(day.stay)}</div>` : ""}<div id="wxbox"></div></div>`;
     h += nextCard(t);
     h += `<div class="card glass"><h3>🗓️ 오늘 일정</h3>${timeline(day, t)}</div>`;
     h += packCard(day);
@@ -566,11 +567,25 @@ function updateArrow() {
 }
 
 // ─── 화면: 정보 ───
+function refreshRate() {
+  const r = LS.get("rate", { v: 800, at: 0, live: false });
+  if (Date.now() - r.at < 3 * HOUR || !navigator.onLine) return;
+  fetch("https://open.er-api.com/v6/latest/NZD", { cache: "no-store" }).then((x) => x.json()).then((j) => {
+    const k = j && j.rates && j.rates.KRW; if (!k) return;
+    LS.set("rate", { v: k, at: Date.now(), upd: (j.time_last_update_unix || 0) * 1000 || Date.now(), live: true });
+    if (VIEW === "info" && !(document.activeElement && ["INPUT", "SELECT"].includes(document.activeElement.tagName))) vInfo();
+  }).catch(() => {});
+}
+function rateNote(r) {
+  if (!r.live) return "기본값 — 인터넷에 연결되면 자동으로 받아 와요";
+  const u = r.upd || r.at, old = Math.floor((Date.now() - u) / DAY);
+  return `${md(u, 9)} 발표 환율${old >= 2 ? ` · ${old}일 전 값이에요(인터넷 연결 시 갱신)` : " · 하루 한 번 갱신"}`;
+}
 function vInfo() {
   const total = BUDGET.reduce((s, x) => s + (x[1] || 0), 0), won = (v) => "₩" + v.toLocaleString("ko-KR");
   const rate = LS.get("rate", { v: 800, at: 0, live: false }), spend = LS.get("spend", []), sumN = spend.reduce((s, x) => s + x.a, 0);
   let h = `<div class="card glass"><h3>🧰 여행 도구</h3>
-    <div class="leg" style="display:block"><b>💱 환율 계산기</b> <span class="tiny">1 NZD = ${rate.v.toFixed(1)}원 ${rate.live ? `(${new Date(rate.at).toLocaleDateString("ko-KR")} 기준)` : "(기본값 — 인터넷 연결 시 자동 갱신)"}</span>
+    <div class="leg" style="display:block"><b>💱 환율 계산기</b> <span class="tiny">1 NZD = ${rate.v.toFixed(1)}원 (${rateNote(rate)})</span><div class="tiny">은행 사이 기준 환율이에요. 카드로 결제하면 수수료만큼 조금 더 나와요.</div>
       <div class="row" style="margin-top:8px"><input id="cxN" type="number" inputmode="decimal" placeholder="뉴질랜드 달러" style="flex:1;min-width:0"><span>NZD</span></div>
       <div class="row" style="margin-top:6px"><input id="cxK" type="number" inputmode="numeric" placeholder="원" style="flex:1;min-width:0"><span>원</span></div></div>
     <div class="leg" style="display:block"><div class="row"><b>🧾 지출 기록</b><span class="sp"></span><span class="pill acc">NZ$${sumN.toFixed(2)} ≈ ${Math.round(sumN * rate.v).toLocaleString("ko-KR")}원</span></div>
@@ -615,7 +630,7 @@ function vInfo() {
   cxN.oninput = () => (cxK.value = cxN.value ? Math.round(+cxN.value * rate.v) : "");
   cxK.oninput = () => (cxN.value = cxK.value ? (+cxK.value / rate.v).toFixed(2) : "");
   $("spAdd").onclick = () => { const w = $("spW").value.trim(), a = parseFloat($("spA").value); if (!a) { toast("금액을 넣어 주세요"); return; } const s = LS.get("spend", []); s.push({ t: now(), w: w || "지출", a }); LS.set("spend", s); vInfo(); };
-  if (Date.now() - rate.at > 12 * HOUR) fetch("https://open.er-api.com/v6/latest/NZD").then((r) => r.json()).then((j) => { const k = j && j.rates && j.rates.KRW; if (k) { LS.set("rate", { v: k, at: Date.now(), live: true }); if (VIEW === "info" && !(document.activeElement && document.activeElement.tagName === "INPUT")) vInfo(); } }).catch(() => {});
+  refreshRate();
   $("simGo").onclick = () => { const v = $("simT").value; if (!v) return; SIM = { t: Date.parse(v + ":00+13:00"), real: Date.now() }; LS.set("sim", SIM); LS.set("fired", {}); toast("미리보기 시각으로 바꿨어요"); show("today"); };
   if ($("simStop")) $("simStop").onclick = () => { SIM = null; LS.set("sim", null); render(); };
   $("simPGo").onclick = () => { const k = $("simP").value; if (!k) { realPos(); return; } else { const p = PLACES[k]; LS.set("simpos", { k, lat: p.lat + 0.0004, lon: p.lon + 0.0006 }); startGPS(); } toast("위치를 바꿨어요"); render(); };
@@ -651,7 +666,9 @@ function render() {
   VIEWS[VIEW](); window.scrollTo({ top: y }); header();
 }
 function header() {
-  const t = now(); $("hwhen").textContent = `🇳🇿 ${hm(t, 13)} · 🇰🇷 ${hm(t, 9)}`;
+  const t = now(); $("hwhen").textContent = `뉴질랜드 ${hm(t, 13)} · 한국 ${hm(t, 9)}`;
+  const hr = shift(t, 13).getUTCHours(), sk = hr >= 21 || hr < 5 ? "night" : hr < 7 ? "dawn" : hr >= 19 ? "dusk" : "day";
+  if (document.body.dataset.sky !== sk) document.body.dataset.sky = sk;
   const e = nextTrans(t), p = e && plan(e, t); $("movedot").style.display = p && ["bad", "warn"].includes(p.st.c) ? "block" : "none";
 }
 function refreshLive() {   // 입력 중이 아니면 오늘·교통 화면만 새로 그린다
@@ -665,7 +682,8 @@ function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").then((r) => (swReg = r)).catch(() => {});
 (async () => {
   try { const p = await navigator.permissions?.query({ name: "geolocation" }); if (SIMPOS() || (p && p.state === "granted") || LS.get("gpsOn")) startGPS(); } catch { if (SIMPOS()) startGPS(); }
-  gpsLabel(); importShare();
+  gpsLabel(); importShare(); refreshRate();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshRate(); });
   const h = location.hash.slice(1); show(VIEWS[h] ? h : "today");
   if (LS.get("wakeWanted")) toggleWake().catch(() => {});
 })();
