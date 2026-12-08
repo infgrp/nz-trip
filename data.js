@@ -182,9 +182,9 @@ const FLIGHTS = [
   ["귀국 2", "KE408 대한항공", "02.21(일) 08:40 브리즈번 → 18:05 인천 T2", ""],
 ];
 const STAYS = [
-  ["퀸스타운", "Ramada by Wyndham Queenstown Central", "2/14 → 2/18 · 4박", "ramada"],
-  ["테카포", "Alpine Studio Coulson", "2/18 → 2/20 · 2박", "alpine"],
-  ["크라이스트처치", "LyLo Christchurch Airport", "2/20 → 2/21 · 1박", "lylo"],
+  ["퀸스타운", "Ramada by Wyndham Queenstown Central", "2/14 → 2/18 · 4박", "ramada", "https://app.notion.com/p/Ramada-by-Wyndham-Queenstown-Central-6008758df63083e4826e0136a6559e61"],
+  ["테카포", "Alpine Studio Coulson", "2/18 → 2/20 · 2박", "alpine", "https://app.notion.com/p/Alpine-Studio-Coulson-3028758df63083bdb8d90112e1713fbb"],
+  ["크라이스트처치", "LyLo Christchurch Airport", "2/20 → 2/21 · 1박", "lylo", "https://app.notion.com/p/LyLo-Christchurch-Airport-41c8758df6308099a875ebe06db18e58"],
 ];
 const BUDGET = [
   ["항공권", 4696800], ["숙소 – 퀸스타운", 1925950], ["숙소 – 테카포", 1203190], ["숙소 – 크라이스트처치", 150794],
@@ -232,6 +232,8 @@ const PHRASES = [
 
 // 예약 정보 칸. 값은 저장소에 넣지 않는다 — 각 휴대폰에만 저장하고, 가족에게는 '보내기' 링크로 전한다.
 // ev: 그 예약번호를 보여 줄 일정 id
+// 노션 문서(비공개 — 노션에 로그인한 가족만 열 수 있다)
+const DOC_MAIN = "https://app.notion.com/p/41c8758df63080c9b30eca41b9d44c1d";
 const BOOK = [
   { k: "air1", label: "항공 예약번호 (출국: 대한항공·에어뉴질랜드)", ev: ["ke411", "nz637"] },
   { k: "air2", label: "항공 예약번호 (귀국: 콴타스·대한항공)", ev: ["qf132", "ke408"] },
@@ -242,8 +244,8 @@ const BOOK = [
   { k: "mtcook", label: "마운트 쿡 투어", ev: ["mtcook"] },
   { k: "onsen", label: "온센 핫 풀", ev: ["onsen"] },
   { k: "bounce", label: "짐 보관 (Bounce)", ev: ["bag8", "toLylo"] },
-  { k: "ramada", label: "숙소: 라마다 퀸스타운", ev: ["in2"] },
-  { k: "alpine", label: "숙소: 알파인 스튜디오 (테카포)", ev: ["in6"] },
+  { k: "ramada", label: "숙소: 라마다 퀸스타운", ev: ["in2", "out6"] },
+  { k: "alpine", label: "숙소: 알파인 스튜디오 (테카포)", ev: ["in6", "out8"] },
   { k: "lylo", label: "숙소: 라일로 크라이스트처치", ev: [] },
   { k: "insure", label: "여행자 보험 증권번호·연락처", ev: [] },
 ];

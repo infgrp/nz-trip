@@ -277,7 +277,7 @@ function timeline(day, t = now()) {
       <span class="tm">${hm(T, off)}${off !== 13 ? `<div class="tiny">${off === 9 ? "한국" : "브리즈번"}</div>` : ""}</span>
       <div><span class="ic">${KIND[e.kind] || "•"}</span><span class="ti">${esc(e.title)}</span>${e.end ? `<span class="muted small"> → ${hm(Date.parse(e.end), offOf(e.end))} 도착</span>` : ""}
       ${edited ? ` <span class="pill warn">시간 바꿈</span>` : ""}${e.editable && !edited ? ` <span class="pill">시간 확인 필요</span>` : ""}
-      ${refOf(e) ? `<div class="ref" data-bigev="${e.id}" style="cursor:pointer">🔖 ${esc(refOf(e))}</div>` : ""}
+      ${refOf(e) || BOOK.some((r) => r.ev.includes(e.id)) ? `<div class="ref" data-bigev="${e.id}" style="cursor:pointer">🔖 ${esc(refOf(e) || "예약 정보 보기")}</div>` : ""}
       <div class="more">${e.info ? `<div>${esc(e.info)}</div>` : ""}${e.wait ? `<div style="margin-top:6px">📍 <b>${esc(PLACES[e.wait.place]?.ko || "")}</b> · ${e.wait.lead}분 전까지<br>${esc(e.wait.note)}</div>` : ""}
         <div class="btns">${tp ? `<button class="btn sm" data-go="${tgt(tp)}">🧭 ${e.kind === "flight" ? "공항" : "대기 장소"} 안내</button>` : ""}${np && (!tp || np.n !== tp.n) ? `<button class="btn sm soft" data-go="${tgt(np)}">🧭 ${esc(np.n.replace(/ \(.*/, ""))}</button>` : ""}
         ${e.link ? `<a class="btn sm soft" href="${e.link}" target="_blank" rel="noopener">투어 안내</a>` : ""}${e.editable || e.wait ? `<button class="btn sm soft" data-edit="${e.id}">시간 바꾸기</button>` : ""}${edited ? `<button class="btn sm soft" data-reset="${e.id}">원래대로</button>` : ""}</div></div></div></li>`;
@@ -366,6 +366,8 @@ function bigEvent(id) {   // 직원에게 보여 줄 화면: 예약번호(없으
     <div style="font-size:${num ? 17 : 21}px;font-weight:700;margin-top:6px">${md(evT(e), off)} ${hm(evT(e), off)}</div>
     ${num ? `<div class="tiny" style="margin-top:18px">직원에게 이 화면을 보여 주세요</div>` : r ? `<div style="margin-top:22px;text-align:left"><b>예약번호가 아직 없어요</b><div class="small muted" style="margin:4px 0 10px">확인 메일이나 확인서에 있는 번호를 여기에 적어 두면, 다음부터 이 화면에 크게 나와요. 이 휴대폰에만 저장돼요.</div>
       <div class="row"><input id="bigNum" placeholder="예약번호" autocapitalize="characters" autocomplete="off" style="flex:1;min-width:0;font-weight:750;letter-spacing:.04em"><button class="btn sm" id="bigSave">저장</button></div></div>` : `<div class="small muted" style="margin-top:16px">${esc(e.ref || "")}</div>`}</div>`);
+  const st = r && STAYS.find((x) => x[3] === r.k && x[4]);
+  $("guideIn").insertAdjacentHTML("beforeend", `<div style="text-align:center;padding-bottom:14px"><a class="btn sm soft" href="${st ? st[4] : DOC_MAIN}" target="_blank" rel="noopener" style="text-decoration:none">📄 노션에서 ${st ? "숙소 문서" : "예약 문서"} 열기</a></div>`);
   if ($("bigSave")) $("bigSave").onclick = () => { const v = $("bigNum").value.trim(); if (!v) { toast("번호를 적어 주세요"); return; } const b = book(); b[r.k] = v; LS.set("book", b); render(); bigEvent(id); };
 }
 document.addEventListener("click", (ev) => { const g = ev.target.closest("[data-bigev]"); if (g) bigEvent(g.dataset.bigev); });
@@ -581,7 +583,8 @@ function vInfo() {
   h += `<div class="card glass"><h3>🔖 예약번호 보관함</h3>
     <p class="small muted" style="margin:0 0 8px">여기에 적은 번호는 이 휴대폰에만 저장돼요. 일정과 교통 화면에 함께 나오고, 누르면 크게 보여 줘요.</p>
     ${BOOK.map((r) => `<div class="row" style="margin-top:8px;flex-wrap:wrap"><label class="small" style="flex:1 1 150px" for="bk-${r.k}">${esc(r.label)}</label><input id="bk-${r.k}" data-book="${r.k}" value="${esc(bk[r.k] || "")}" placeholder="번호" autocapitalize="characters" autocomplete="off" style="flex:1 1 130px;min-width:0;font-weight:750;letter-spacing:.04em"></div>`).join("")}
-    <div class="btns" style="margin-top:14px"><button class="btn sm" id="shareGo">👨‍👩‍👧 가족에게 보내기</button></div>
+    <div class="btns" style="margin-top:14px"><button class="btn sm" id="shareGo">👨‍👩‍👧 가족에게 보내기</button><a class="btn sm soft" href="${DOC_MAIN}" target="_blank" rel="noopener" style="text-decoration:none">📄 노션 예약 문서</a></div>
+    <p class="tiny" style="margin:8px 0 0">노션 문서와 숙소의 "문서" 버튼은 노션에 로그인한 가족만 열 수 있어요.</p>
     <p class="tiny" style="margin:8px 0 0">예약번호와 바꾼 시각을 링크 하나에 담아 보내요. 받은 사람이 그 링크로 앱을 열면 자기 휴대폰에 들어와요. 링크를 가진 사람은 번호를 볼 수 있으니 가족 대화방에만 보내세요.</p></div>`;
   h += `<div class="card glass"><h3>🆘 응급 상황</h3>
     <a class="callbtn sos" href="tel:111"><span style="font-size:26px">🚑</span><div><div class="n">111</div><div class="small">생명이 위험하면 즉시 (경찰·구급·소방)</div></div></a>
@@ -594,7 +597,7 @@ function vInfo() {
     <div class="phrase">We are tourists from South Korea. We're not enrolled with a GP. Can we see a doctor as casual patients?</div>
     <ol class="small" style="padding-left:20px;margin:10px 0 0"><li>여권과 여행자 보험 정보를 가지고 진료받는다.</li><li>영수증·진료 기록·처방전·검사 결과를 보관한다.</li><li>다친 경우 의료진에게 ACC(사고 보상) 청구 대상인지 물어본다.</li><li>이후 보험사에 연락해 보험금 청구나 직접 지불 서비스를 확인한다.</li></ol></div>`;
   h += `<div class="card glass"><h3>✈️ 항공편</h3><table class="t">${FLIGHTS.map((f, i) => `<tr><td><b>${esc(f[1])}</b><div class="small muted">${esc(f[0])}</div></td><td>${esc(f[2])}${bk[i < 2 ? "air1" : "air2"] ? `<div class="small" style="color:#6a3fd0;cursor:pointer" data-big="${esc(f[1])} · 예약번호 ${esc(bk[i < 2 ? "air1" : "air2"])}">예약번호 ${esc(bk[i < 2 ? "air1" : "air2"])}</div>` : ""}</td></tr>`).join("")}</table></div>`;
-  h += `<div class="card glass"><h3>🏨 숙소</h3>${STAYS.map((s) => `<div class="plc"><div class="em">🏨</div><div style="flex:1"><div class="nm">${esc(s[1])}</div><div class="ds">${esc(s[0])} · ${esc(s[2])}</div></div><button class="btn sm soft" data-go="${tgt(placeTarget(s[3]))}">안내</button></div>`).join("")}</div>`;
+  h += `<div class="card glass"><h3>🏨 숙소</h3>${STAYS.map((s) => `<div class="plc"><div class="em">🏨</div><div style="flex:1"><div class="nm">${esc(s[1])}</div><div class="ds">${esc(s[0])} · ${esc(s[2])}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm soft" data-go="${tgt(placeTarget(s[3]))}">안내</button>${s[4] ? `<a class="btn sm soft" href="${s[4]}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">📄 문서</a>` : ""}</div></div>`).join("")}</div>`;
   h += `<div class="card glass"><h3>💴 여행 경비</h3><table class="t">${BUDGET.map((b) => `<tr><td>${esc(b[0])}</td><td class="num">${b[1] ? won(b[1]) : `<span class="muted">미정</span>`}</td></tr>`).join("")}<tr><th>합계 (정해진 것)</th><th class="num" style="color:var(--ink);font-size:16px">${won(total)}</th></tr></table></div>`;
   h += `<div class="card glass"><h3>🛍️ 기념품</h3>${SOUVENIR.map((s) => `<div class="leg"><span style="font-size:20px">🎁</span><div><b>${esc(s[0])}</b><div class="small muted">${esc(s[1])}</div></div></div>`).join("")}</div>`;
   h += `<div class="card glass"><h3>🧳 꿀팁</h3><ul style="margin:0;padding-left:20px">${TIPS.map((x) => `<li style="margin:5px 0">${esc(x)}</li>`).join("")}</ul></div>`;
