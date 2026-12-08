@@ -11,10 +11,10 @@ const PLACES = {
   icn: { n: "Incheon Airport T2", ko: "인천공항 제2터미널", lat: 37.4692, lon: 126.4505, kind: "air", region: "kr" },
   akl: { n: "Auckland Airport", ko: "오클랜드 공항", lat: -37.0045, lon: 174.7850, kind: "air", region: "akl" },
   zqn: { n: "Queenstown Airport", ko: "퀸스타운 공항", lat: -45.0193, lon: 168.74344, kind: "air", region: "qt" },
-  chc: { n: "Christchurch Airport", ko: "크라이스트처치 공항 국제선", lat: -43.4852369, lon: 172.5354825, kind: "air", region: "ch" },
+  chc: { n: "Christchurch Airport Terminal", ko: "크라이스트처치 공항 터미널", lat: -43.4891472, lon: 172.5392553, kind: "air", region: "ch" },
   // 교통·픽업 지점
-  zqnBus: { n: "Queenstown Airport bus stop (Orbus 1)", ko: "퀸스타운 공항 버스 정류장 (1번)", lat: -45.0197977, lon: 168.7453351, kind: "stop", region: "qt", approx: true, q: "Queenstown Airport bus stop" },
-  bluePeaks: { n: "Blue Peaks stop", ko: "Blue Peaks 정류장 (숙소 앞)", lat: -45.0334726, lon: 168.6653365, kind: "stop", region: "qt", q: "Blue Peaks Lodge, Stanley Street, Queenstown" },
+  zqnBus: { n: "Queenstown Airport bus stop (Orbus 1)", ko: "퀸스타운 공항 버스 정류장 (1번)", lat: -45.0222501, lon: 168.7388559, kind: "stop", region: "qt", note: "청사 앞 Sir Henry Wigley Drive 의 'Airport' 정류장" },
+  bluePeaks: { n: "Blue Peaks stop", ko: "Blue Peaks 정류장 (숙소 앞)", lat: -45.0334065, lon: 168.6661219, kind: "stop", region: "qt" },
   milfordPick: { n: "Upper Stanley St (Milford pickup)", ko: "밀포드 투어 픽업: Upper Stanley St", lat: -45.0322, lon: 168.6643, kind: "stop", region: "qt", approx: true, q: "Upper Stanley St, Queenstown 9300" },
   skipPick: { n: "43 Camp Street (Skippers pickup)", ko: "스키퍼스 투어 픽업: 43 Camp Street", lat: -45.0316, lon: 168.6618, kind: "stop", region: "qt", approx: true, q: "43 Camp Street, Queenstown 9300" },
   qtInter: { n: "InterCity stop Queenstown", ko: "퀸스타운 시외버스 정류장", lat: -45.030855, lon: 168.661562, kind: "stop", region: "qt" },
@@ -91,7 +91,7 @@ const DAYS = [
       { id: "akl", t: "2027-02-14T09:55+13:00", kind: "walk", title: "오클랜드 도착 · 입국 심사 · 국내선 환승", place: "akl", info: "입국 심사 → 짐 찾기 → 세관·검역 → 환승 짐 맡기기 → 국내선 터미널(초록 선)" },
       { id: "nz637", t: "2027-02-14T12:25+13:00", end: "2027-02-14T14:20+13:00", kind: "flight", title: "에어뉴질랜드 NZ637 오클랜드 → 퀸스타운", ref: "예약 완료 (항공권 확인서 참고)", info: "약 1시간 55분",
         wait: { place: "akl", lead: 60, note: "오클랜드 국내선 터미널 에어뉴질랜드 탑승구. 출발 1시간 전까지 탑승구 근처로." } },
-      { id: "orbus1", t: "2027-02-14T14:50+13:00", kind: "bus", title: "시내버스 1번 (Orbus) 공항 → Blue Peaks", info: "약 13분, Blue Peaks 정류장 하차. 15~20분 간격으로 다니니 짐 찾은 뒤 다음 차를 탄다(시각은 예상).", flex: true, to: "bluePeaks",
+      { id: "orbus1", t: "2027-02-14T14:50+13:00", kind: "bus", title: "시내버스 1번 (Orbus) 공항 → Blue Peaks", info: "약 13분, Blue Peaks 정류장 하차. 15~20분 간격으로 다니니 짐 찾은 뒤 다음 차를 탄다(시각은 예상).", flex: true, noAlarm: true, to: "bluePeaks",
         wait: { place: "zqnBus", lead: 5, note: "공항 청사 앞 버스 정류장에서 '1 Queenstown' 방면을 탄다. 요금은 교통카드(Bee Card)나 현금 — 탈 때 기사에게 확인." },
         nav: { to: "ramada", mode: "transit" } },
       { id: "in2", t: "2027-02-14T15:20+13:00", kind: "stay", title: "숙소 체크인", place: "ramada" },
@@ -166,11 +166,11 @@ const DAYS = [
         nav: { to: "lylo", mode: "transit" } },
     ] },
   { key: "d9", label: "DAY9", date: "2027-02-21", dow: "일", region: "ch", title: "귀국", stay: "기내",
-    pack: ["여권", "탑승권 (QF132, KE408)", "기념품 — 마누카 꿀은 한국 입국 검역 조건 확인", "남은 뉴질랜드 달러 정리"],
+    pack: ["여권", "탑승권 (QF132, KE408)", "체크인 때 수하물이 인천까지 연결되는지 확인", "기념품 — 마누카 꿀은 한국 입국 검역 조건 확인", "남은 뉴질랜드 달러 정리"],
     tips: ["브리즈번에서 1시간 30분 환승 — 환승 보안 검색이 있으니 서두른다.", "마누카 꿀은 UMF·MGO 숫자가 클수록 활성 성분이 많다(가격도 비싸다)."],
     events: [
       { id: "qf132", t: "2027-02-21T06:20+13:00", end: "2027-02-21T07:10+10:00", kind: "flight", title: "콴타스 QF132 크라이스트처치 → 브리즈번", info: "약 3시간 50분",
-        wait: { place: "chc", lead: 120, note: "국제선 터미널. 숙소(LyLo)에서 걸어서 약 10분. 04:20까지 체크인 카운터 도착." } },
+        wait: { place: "chc", lead: 120, note: "국제선 체크인 카운터. 숙소(LyLo)에서 걸어서 10~15분. 04:20까지 도착." } },
       { id: "ke408", t: "2027-02-21T08:40+10:00", end: "2027-02-21T18:05+09:00", kind: "flight", title: "대한항공 KE408 브리즈번 → 인천 T2", info: "약 10시간 25분" },
     ] },
 ];
@@ -228,4 +228,22 @@ const PHRASES = [
   ["🍽️ 식당", [["2명, 저녁 7시에 예약하고 싶어요.", "Could we book a table for two at 7 pm, please?"], ["추천 메뉴가 뭐예요?", "What do you recommend?"], ["스테이크는 미디엄으로 주세요.", "Medium for the steak, please."], ["계산서 주세요. 따로 계산할게요.", "Could we have the bill, please? We'd like to pay separately."], ["포장해 주세요.", "Could we get this to take away?"]]],
   ["💊 약국·병원", [["두통약(감기약) 있나요?", "Do you have something for a headache (a cold)?"], ["멀미약 주세요.", "Do you have anything for motion sickness?"], ["샌드플라이에 물렸어요. 가려움 약 있나요?", "I've been bitten by sandflies. Do you have something for the itching?"], ["알레르기가 있어요.", "I have an allergy to ____."]]],
   ["🧭 길·도움", [["이 주소로 가 주세요.", "Please take us to this address."], ["화장실이 어디예요?", "Where is the toilet, please?"], ["투어 픽업 장소가 여기 맞나요?", "Is this the pick-up point for the tour?"], ["사진 좀 찍어 주실 수 있나요?", "Could you take a photo of us, please?"], ["천천히 말씀해 주세요.", "Could you speak slowly, please?"]]],
+];
+
+// 예약 정보 칸. 값은 저장소에 넣지 않는다 — 각 휴대폰에만 저장하고, 가족에게는 '보내기' 링크로 전한다.
+// ev: 그 예약번호를 보여 줄 일정 id
+const BOOK = [
+  { k: "air1", label: "항공 예약번호 (출국: 대한항공·에어뉴질랜드)", ev: ["ke411", "nz637"] },
+  { k: "air2", label: "항공 예약번호 (귀국: 콴타스·대한항공)", ev: ["qf132", "ke408"] },
+  { k: "ic1", label: "시외버스 퀸스타운 → 테카포", ev: ["ic1"] },
+  { k: "ic2", label: "시외버스 테카포 → 크라이스트처치", ev: ["ic2"] },
+  { k: "milford", label: "밀포드 사운드 투어", ev: ["milford"] },
+  { k: "skippers", label: "스키퍼스 캐니언 투어", ev: ["skippers"] },
+  { k: "mtcook", label: "마운트 쿡 투어", ev: ["mtcook"] },
+  { k: "onsen", label: "온센 핫 풀", ev: ["onsen"] },
+  { k: "bounce", label: "짐 보관 (Bounce)", ev: ["bag8", "toLylo"] },
+  { k: "ramada", label: "숙소: 라마다 퀸스타운", ev: ["in2"] },
+  { k: "alpine", label: "숙소: 알파인 스튜디오 (테카포)", ev: ["in6"] },
+  { k: "lylo", label: "숙소: 라일로 크라이스트처치", ev: [] },
+  { k: "insure", label: "여행자 보험 증권번호·연락처", ev: [] },
 ];

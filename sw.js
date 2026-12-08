@@ -1,5 +1,5 @@
 // 오프라인 캐시: 앱 파일은 먼저 네트워크(새 버전), 안 되면 캐시. 지도 타일·라이브러리는 캐시 우선.
-const V = "nzt-v3", APP = ["./", "index.html", "app.js", "data.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
+const V = "nzt-v4", APP = ["./", "index.html", "app.js", "data.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => c.addAll(APP)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("nzt-") && k !== V && k !== "nzt-tiles").map((k) => caches.delete(k))))); self.clients.claim(); });

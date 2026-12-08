@@ -60,35 +60,43 @@ function startGPS() {
   LS.set("gpsOn", true); gpsLabel();
 }
 let posTick = 0;
-function onPos() { const t = Date.now(); if (t - posTick > 4000) { posTick = t; refreshLive(); } updateGuide(); updateMapMe(); }
+function onPos() { const t = Date.now(); if (t - posTick > 8000) { posTick = t; refreshLive(); } updateGuide(); updateMapMe(); }
 $("gps").onclick = startGPS;
 // 나침반
+let compassOn = false;
 function startCompass() {
+  if (compassOn) return; compassOn = true;
   const h = (e) => { let v = null; if (e.webkitCompassHeading != null) v = e.webkitCompassHeading; else if (e.absolute && e.alpha != null) v = 360 - e.alpha; if (v != null) { HEAD = v; updateArrow(); } };
   const go = () => { window.addEventListener("deviceorientationabsolute", h, true); window.addEventListener("deviceorientation", h, true); };
-  if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then((r) => r === "granted" && go()).catch(() => {});
+  if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().then((r) => (r === "granted" ? go() : (compassOn = false))).catch(() => { compassOn = false; });
   else go();
 }
 
 // ─── 교통 대기 계획: 어디서, 언제 출발해야 하나 ───
 function stayOf(e) { const r = (PLACES[e.wait.place] || {}).region || e.day.region; return r === "qt" ? PLACES.ramada : r === "tk" ? PLACES.alpine : r === "ch" ? (e.day.key === "d9" ? PLACES.lylo : null) : null; }
-function plan(e, t = now()) {
-  const P = PLACES[e.wait.place], dep = evT(e), at = dep - e.wait.lead * MIN;
-  let dist = null, walk = 0, src = "plan";
-  if (POS && P) { dist = hav(POS, P); if (dist < 8000) { walk = walkMin(dist); src = "gps"; } }
-  if (src === "plan") { const s = stayOf(e); if (s && P) { const d2 = hav(s, P); walk = d2 < 8000 && d2 > 30 ? walkMin(d2) : 0; } }
-  const buf = walk > 0 ? 5 : 0, leave = at - (walk + buf) * MIN;
+function plan(e, t = now(), noGps = false) {
+  const P = PLACES[e.wait.place], dep = evT(e), at = dep - e.wait.lead * MIN, off = evOff(e);
+  let dist = null, walk = 0, ride = 0, src = "plan";
+  if (!noGps && POS && P) {
+    dist = hav(POS, P);
+    if (dist < 3000) { walk = dist < 40 ? 0 : walkMin(dist); src = "gps"; }                    // 걸어갈 거리
+    else if (dist < 60e3) { ride = Math.ceil((dist * 1.4) / 500) + 10; src = "gps"; }           // 차·버스로 (시속 30 km + 기다리는 10분)
+  }
+  if (src === "plan") { const s = stayOf(e); if (s && P) { const d2 = hav(s, P); walk = d2 < 2500 && d2 > 30 ? walkMin(d2) : 0; } }
+  const need = ride || (walk > 0 ? walk + 5 : 0), leave = at - need * MIN;
   const here = dist != null && dist <= Math.max(70, Math.min(ACC, 150));
+  const how = ride ? `버스·택시로 약 ${ride}분` : walk ? `걸어서 ${walk}분` : "";
   let st;
   if (t > dep + 3 * MIN) st = { c: "past", i: "✔︎", x: "지난 일정이에요" };
   else if (here) st = { c: "here", i: "🙋", x: t >= at ? "도착! 여기서 기다리세요 — 곧 와요" : `잘 왔어요. 여기서 기다리세요 (출발 ${dur(dep - t)} 전)` };
   else if (t >= at) st = { c: "bad", i: "🏃", x: src === "gps" ? `출발 ${dur(dep - t)} 전! 아직 ${fmtD(dist)} 떨어져 있어요` : `지금 ${P ? P.ko : "그곳"}에 있어야 해요` };
-  else if (t >= leave) st = { c: "bad", i: "🚶", x: walk ? `지금 출발하세요! 걸어서 ${walk}분` : "지금 출발하세요!" };
+  else if (t >= leave) st = { c: "bad", i: ride ? "🚕" : "🚶", x: how ? `지금 출발하세요! ${how}` : "지금 출발하세요!" };
   else if (t >= leave - 30 * MIN) st = { c: "warn", i: "⏳", x: `${dur(leave - t)} 뒤에 출발하세요` };
-  else st = { c: "ok", i: "😊", x: `여유 있어요 · ${md(leave, evOff(e))} ${hm(leave, evOff(e))}에 출발` };
-  return { P, dep, at, dist, walk, leave, src, here, st };
+  else st = { c: "ok", i: "😊", x: `여유 있어요 · ${md(leave, off)} ${hm(leave, off)}에 출발` };
+  return { P, dep, at, dist, walk, ride, how, leave, src, here, st };
 }
-function nextTrans(t = now()) { return TRANS.find((e) => evT(e) + 3 * MIN >= t) || null; }
+const transSorted = () => [...TRANS].sort((a, b) => evT(a) - evT(b));
+function nextTrans(t = now()) { return transSorted().find((e) => evT(e) + 3 * MIN >= t) || null; }
 
 // ─── 알람 ───
 let actx = null, beepTimer = null, vibTimer = null;
@@ -99,29 +107,28 @@ function beep() {
   [0, 0.28, 0.56].forEach((d, k) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = k === 2 ? 1175 : 880;
     g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.5, t0 + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.24); o.connect(g).connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + 0.26); });
 }
-const alarmOff = () => LS.get("alarmOff", {});
+const alarmOn = (e) => { const v = LS.get("alarmSet", {})[e.id]; return v == null ? !e.noAlarm : !!v; };
 function alarmsFor(e) {
   const p = plan(e), a = [];
   a.push({ k: e.id + ":prep", at: p.leave - 30 * MIN, title: "30분 뒤 출발 준비", body: `${e.title}\n${hm(p.leave, evOff(e))}에 ${p.P ? p.P.ko : ""}(으)로 출발하세요.` });
-  a.push({ k: e.id + ":go", at: p.leave, title: "지금 출발하세요!", body: `${e.title}\n${p.P ? p.P.ko : ""}까지 ${p.walk ? `걸어서 약 ${p.walk}분` : ""}. ${hm(p.at, evOff(e))}까지 도착.` });
-  a.push({ k: e.id + ":late", at: p.at, title: "곧 출발해요!", body: `${e.title} ${hm(p.dep, evOff(e))} 출발. ${p.P ? p.P.ko : ""}에 계신가요?`, skipIf: () => plan(e).here });
+  a.push({ k: e.id + ":go", at: p.leave, title: "지금 출발하세요!", body: `${e.title}\n${p.P ? p.P.ko : ""}까지 ${p.how ? p.how + ". " : ""}${hm(p.at, evOff(e))}까지 도착.` });
+  a.push({ k: e.id + ":late", at: p.at, title: "곧 출발해요!", body: `${e.title} ${hm(p.dep, evOff(e))} 출발. ${p.P ? p.P.ko : ""}에 계신가요?`, });
   return a;
 }
 function checkAlarms() {
-  const t = now(), fired = LS.get("fired", {}), off = alarmOff(), snz = LS.get("snooze", []);
-  let changed = false;
-  for (const e of TRANS) {
-    if (off[e.id]) continue;
-    for (const a of alarmsFor(e)) {
-      if (fired[a.k] || t < a.at) continue;
-      fired[a.k] = 1; changed = true;
-      if (t - a.at > 10 * MIN || evT(e) + 3 * MIN < t) continue;   // 너무 지난 알람은 조용히 넘긴다
-      if (a.skipIf && a.skipIf()) continue;
-      ring(a.title, a.body, e); break;
-    }
+  const t = now(), fired = LS.get("fired", {}), snz = LS.get("snooze", []);
+  let changed = false, toRing = null;
+  for (const e of transSorted()) {
+    const due = alarmsFor(e).filter((a) => !fired[a.k] && t >= a.at);
+    if (!due.length) continue;
+    due.forEach((a) => (fired[a.k] = 1)); changed = true;
+    if (!alarmOn(e) || t > evT(e) + 3 * MIN) continue;   // 꺼 둔 알람, 이미 떠난 교통은 넘긴다
+    if (plan(e, t).here) continue;                       // 이미 기다릴 곳에 와 있으면 울리지 않는다
+    if (!toRing) toRing = [due[due.length - 1], e];      // 휴대폰이 자다 깨도 가장 급한 알람은 꼭 울린다
   }
-  for (const s of snz) if (t >= s.at && !s.done) { s.done = 1; LS.set("snooze", snz.filter((x) => !x.done)); const e = TRANS.find((x) => x.id === s.id); ring("다시 알림", s.body, e); break; }
   if (changed) LS.set("fired", fired);
+  if (toRing) { ring(toRing[0].title, toRing[0].body, toRing[1]); return; }
+  for (const s of snz) if (t >= s.at && !s.done) { s.done = 1; LS.set("snooze", snz.filter((x) => !x.done)); const e = TRANS.find((x) => x.id === s.id); ring("다시 알림", s.body, e); break; }
 }
 let ringing = null;
 function ring(title, body, e) {
@@ -164,12 +171,13 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 function ics() {
   const z = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
   const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//nz-trip//KO", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
-  for (const e of TRANS) {
-    const p = plan(e, 0), pre = Math.round((p.at - p.leave) / MIN);
+  for (const e of transSorted()) {
+    if (!alarmOn(e)) continue;
+    const p = plan(e, 0, true), pre = Math.round((p.at - p.leave) / MIN);
     L.push("BEGIN:VEVENT", `UID:${e.id}@nz-trip`, `DTSTAMP:${z(Date.now())}`, `DTSTART:${z(p.at)}`, `DTEND:${z(p.dep + 10 * MIN)}`,
       `SUMMARY:${icsEsc((e.kind === "flight" ? "✈️ " : e.kind === "tour" ? "🚐 " : "🚌 ") + e.title)}`,
       `LOCATION:${icsEsc(p.P ? `${p.P.n} (${p.P.lat},${p.P.lon})` : "")}`,
-      `DESCRIPTION:${icsEsc(`${hm(p.dep, evOff(e))} 출발 · ${e.wait.lead}분 전까지 도착\\n${e.wait.note}${e.ref ? "\\n" + e.ref : ""}`)}`,
+      `DESCRIPTION:${icsEsc(`${hm(p.dep, evOff(e))} 출발 · ${e.wait.lead}분 전까지 도착\\n${e.wait.note}${refOf(e) ? "\\n" + refOf(e) : ""}`)}`,
       "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:30분 뒤 출발 준비", `TRIGGER:-PT${pre + 30}M`, "END:VALARM",
       "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:지금 출발하세요", `TRIGGER:-PT${Math.max(0, pre)}M`, "END:VALARM", "END:VEVENT");
   }
@@ -233,6 +241,8 @@ function foodIcon(f) { const m = f.menu || ""; return f.kind === "mart" ? "🛒"
 function placeTarget(id) { const P = PLACES[id]; return P ? { n: P.ko || P.n, sub: P.n, lat: P.lat, lon: P.lon, q: P.approx ? P.q : null, memo: P.note || "", approx: P.approx } : null; }
 function distTxt(p) { if (!POS) return ""; const d = hav(POS, p); return d < 8000 ? `${fmtD(d)} · 걸어서 ${walkMin(d)}분` : fmtD(d); }
 function gmaps(t, mode = "walking") { const dest = t.q || `${t.lat},${t.lon}`; return `https://www.google.com/maps/dir/?api=1${POS ? `&origin=${POS.lat},${POS.lon}` : ""}&destination=${encodeURIComponent(dest)}&travelmode=${mode}`; }
+const book = () => LS.get("book", {});
+function refOf(e) { const b = book(), x = BOOK.find((r) => r.ev.includes(e.id) && b[r.k]); return [e.ref, x ? `예약번호 ${b[x.k]}` : ""].filter(Boolean).join(" · "); }
 let TARGETS = []; const tgt = (o) => (TARGETS.push(o), TARGETS.length - 1);
 document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-go]"); if (b) { ev.stopPropagation(); openGuide(TARGETS[+b.dataset.go]); } });
 
@@ -241,10 +251,13 @@ function packCard(day, title) {
   const n = items.filter((_, i) => on.has(i)).length;
   return `<div class="card glass"><div class="row"><h3 style="margin:0">${title || "🎒 챙길 것"}</h3><span class="sp"></span><span class="pill ${n === items.length ? "ok" : "acc"}">${n}/${items.length}</span></div>
     <div class="prog"><i style="width:${items.length ? (100 * n) / items.length : 0}%"></i></div>
-    <ul class="chk">${items.map((x, i) => `<li data-pk="${day.key}:${i}" class="${on.has(i) ? "on" : ""}"><span class="bx">${on.has(i) ? "✓" : ""}</span><span class="tx">${esc(x)}</span></li>`).join("")}</ul>
+    <ul class="chk">${items.map((x, i) => `<li data-pk="${day.key}:${i}" class="${on.has(i) ? "on" : ""}"><span class="bx">${on.has(i) ? "✓" : ""}</span><span class="tx">${esc(x)}</span>${i >= day.pack.length ? `<button class="btn sm soft" data-pxdel="${day.key}:${i - day.pack.length}" style="padding:2px 9px;margin-left:auto" aria-label="지우기">✕</button>` : ""}</li>`).join("")}</ul>
     <div class="row" style="margin-top:10px"><input id="px-${day.key}" placeholder="내 물건 더하기" style="flex:1;min-width:0"><button class="btn sm" data-pxadd="${day.key}">더하기</button></div></div>`;
 }
 document.addEventListener("click", (ev) => {
+  const del = ev.target.closest("[data-pxdel]");
+  if (del) { const [k, j] = del.dataset.pxdel.split(":"), x = LS.get("packx", {}), st = LS.get("pack", {}), d = DAYS.find((q) => q.key === k), idx = d.pack.length + +j;
+    (x[k] || []).splice(+j, 1); LS.set("packx", x); st[k] = (st[k] || []).filter((i) => i !== idx).map((i) => (i > idx ? i - 1 : i)); LS.set("pack", st); render(); return; }
   const li = ev.target.closest("[data-pk]");
   if (li) { const [k, i] = li.dataset.pk.split(":"), st = LS.get("pack", {}), s = new Set(st[k] || []); s.has(+i) ? s.delete(+i) : s.add(+i); st[k] = [...s]; LS.set("pack", st); render(); return; }
   const add = ev.target.closest("[data-pxadd]");
@@ -264,7 +277,7 @@ function timeline(day, t = now()) {
       <span class="tm">${hm(T, off)}${off !== 13 ? `<div class="tiny">${off === 9 ? "한국" : "브리즈번"}</div>` : ""}</span>
       <div><span class="ic">${KIND[e.kind] || "•"}</span><span class="ti">${esc(e.title)}</span>${e.end ? `<span class="muted small"> → ${hm(Date.parse(e.end), offOf(e.end))} 도착</span>` : ""}
       ${edited ? ` <span class="pill warn">시간 바꿈</span>` : ""}${e.editable && !edited ? ` <span class="pill">시간 확인 필요</span>` : ""}
-      ${e.ref ? `<div class="ref">${esc(e.ref)}</div>` : ""}
+      ${refOf(e) ? `<div class="ref" data-big="${esc(refOf(e))}">${esc(refOf(e))}</div>` : ""}
       <div class="more">${e.info ? `<div>${esc(e.info)}</div>` : ""}${e.wait ? `<div style="margin-top:6px">📍 <b>${esc(PLACES[e.wait.place]?.ko || "")}</b> · ${e.wait.lead}분 전까지<br>${esc(e.wait.note)}</div>` : ""}
         <div class="btns">${tp ? `<button class="btn sm" data-go="${tgt(tp)}">🧭 ${e.kind === "flight" ? "공항" : "대기 장소"} 안내</button>` : ""}${np && (!tp || np.n !== tp.n) ? `<button class="btn sm soft" data-go="${tgt(np)}">🧭 ${esc(np.n.replace(/ \(.*/, ""))}</button>` : ""}
         ${e.link ? `<a class="btn sm soft" href="${e.link}" target="_blank" rel="noopener">투어 안내</a>` : ""}${e.editable || e.wait ? `<button class="btn sm soft" data-edit="${e.id}">시간 바꾸기</button>` : ""}${edited ? `<button class="btn sm soft" data-reset="${e.id}">원래대로</button>` : ""}</div></div></div></li>`;
@@ -274,14 +287,14 @@ document.addEventListener("click", (ev) => {
   const ed = ev.target.closest("[data-edit]");
   if (ed) { ev.stopPropagation(); const e = TRIP.flatMap((d) => d.events).find((x) => x.id === ed.dataset.edit), off = evOff(e);
     const v = prompt(`${e.title}\n새 시각을 입력하세요 (예: 07:45, ${off === 13 ? "뉴질랜드" : off === 9 ? "한국" : "현지"} 시각)`, hm(evT(e), off));
-    if (!v) return; const m = /^(\d{1,2})[:시 ]?(\d{2})/.exec(v.trim()); if (!m) { toast("시각 형식이 맞지 않아요 (예: 07:45)"); return; }
+    if (!v) return; const m = /^(\d{1,2})[:시 ]?(\d{2})/.exec(v.trim()); if (!m || +m[1] > 23 || +m[2] > 59) { toast("시각 형식이 맞지 않아요 (예: 07:45)"); return; }
     const o = over(); o[e.id] = `${e.t.slice(0, 10)}T${m[1].padStart(2, "0")}:${m[2]}${offStr(off)}`; LS.set("over", o);
     const f = LS.get("fired", {}); Object.keys(f).forEach((k) => k.startsWith(e.id + ":") && delete f[k]); LS.set("fired", f);
     toast("시각을 바꿨어요. 알람도 새 시각으로 맞춰져요."); render(); return; }
   const rs = ev.target.closest("[data-reset]");
   if (rs) { ev.stopPropagation(); const o = over(); delete o[rs.dataset.reset]; LS.set("over", o); render(); return; }
   const li = ev.target.closest("[data-ev]");
-  if (li && !ev.target.closest("a,button")) { const id = li.dataset.ev; OPEN.has(id) ? OPEN.delete(id) : OPEN.add(id); li.classList.toggle("open"); }
+  if (li && !ev.target.closest("a,button,[data-big]")) { const id = li.dataset.ev; OPEN.has(id) ? OPEN.delete(id) : OPEN.add(id); li.classList.toggle("open"); }
 });
 
 function nextCard(t = now()) {
@@ -295,19 +308,66 @@ function nextCard(t = now()) {
     <div class="grid">
       <div class="cell"><span>기다릴 곳</span><b style="font-size:16px">${esc(p.P ? p.P.ko : "")}</b>${p.P && p.P.approx ? `<span class="tiny">대략 위치 · 메일의 픽업 장소 확인</span>` : ""}</div>
       <div class="cell"><span>${e.wait.lead}분 전까지 도착</span><b>${hm(p.at, off)}</b></div>
-      <div class="cell"><span>${p.src === "gps" ? "지금 여기서" : "숙소에서"}</span><b>${p.dist != null && p.src === "gps" ? fmtD(p.dist) : p.walk && stayOf(e) && p.P ? fmtD(hav(stayOf(e), p.P)) : "—"}</b>${p.walk ? `<span>걸어서 약 ${p.walk}분</span>` : p.dist != null ? `<span>다른 지역이에요</span>` : `<span>위치를 켜면 정확해져요</span>`}</div>
-      <div class="cell"><span>출발할 시각</span><b>${hm(p.leave, off)}</b><span>${alarmOff()[e.id] ? "알람 꺼짐" : "⏰ 알람 켜짐"}</span></div>
+      <div class="cell"><span>${p.src === "gps" ? "지금 여기서" : "숙소에서"}</span><b>${p.dist != null && p.src === "gps" ? fmtD(p.dist) : p.walk && stayOf(e) && p.P ? fmtD(hav(stayOf(e), p.P)) : "—"}</b>${p.ride ? `<span>버스·택시로 약 ${p.ride}분</span>` : p.walk ? `<span>걸어서 약 ${p.walk}분</span>` : p.here ? `<span>도착해 있어요</span>` : p.dist != null ? `<span>다른 지역이에요</span>` : `<span>위치를 켜면 정확해져요</span>`}</div>
+      <div class="cell"><span>출발할 시각</span><b>${hm(p.leave, off)}</b><span>${alarmOn(e) ? "⏰ 알람 켜짐" : "알람 꺼짐"}</span></div>
     </div>
     <div class="status ${p.st.c}"><span style="font-size:24px">${p.st.i}</span><span>${esc(p.st.x)}</span></div>
     <div class="small muted" style="margin-top:10px">${esc(e.wait.note)}</div>
-    <div class="btns">${tp ? `<button class="btn" data-go="${tgt(tp)}">🧭 길 안내</button>` : ""}${e.ref ? `<span class="pill" style="padding:9px 12px">${esc(e.ref)}</span>` : ""}</div></div>`;
+    <div class="btns">${tp ? `<button class="btn" data-go="${tgt(tp)}">🧭 길 안내</button>` : ""}${refOf(e) ? `<span class="pill" style="padding:9px 12px;cursor:pointer" data-big="${esc(refOf(e))}">🔖 ${esc(refOf(e))}</span>` : ""}</div></div>`;
 }
+
+function tomorrowCard(nxt) {   // 저녁에 미리 보는 내일 첫 교통
+  const ids = new Set(nxt.events.map((x) => x.id)), e = transSorted().find((x) => ids.has(x.id)); if (!e) return "";
+  const p = plan(e, 0, true), off = evOff(e);
+  return `<div class="card glass"><h3>🌙 내일 첫 교통</h3><div style="font-weight:750">${KIND[e.kind]} ${esc(e.title)}</div>
+    <div class="small" style="margin-top:6px">⏰ <b>${hm(p.dep, off)}</b> 출발 · ${esc(p.P ? p.P.ko : "")}에 <b>${hm(p.at, off)}</b>까지 도착${p.walk ? ` · 숙소에서 <b>${hm(p.leave, off)}</b>에 나서기` : ""}</div>
+    <div class="tiny" style="margin-top:6px">자기 전에 휴대폰 알람도 하나 맞춰 두면 든든해요. ${alarmOn(e) ? "" : "이 교통은 앱 알람이 꺼져 있어요."}</div></div>`;
+}
+function realPos() { LS.set("simpos", null); POS = null; if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; } startGPS(); toast("실제 위치로 바꿨어요"); render(); }
+
+// ─── 예약번호 보관함과 가족 공유 ───
+const b64e = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64d = (x) => JSON.parse(decodeURIComponent(escape(atob(x.replace(/-/g, "+").replace(/_/g, "/")))));
+function shareLink() {
+  const b = book(), o = over(), d = {}; if (Object.keys(b).length) d.b = b; if (Object.keys(o).length) d.o = o;
+  return location.origin + location.pathname + "#share=" + b64e(d);
+}
+async function doShare() {
+  const url = shareLink(), n = Object.keys(book()).length, m = Object.keys(over()).length;
+  if (!n && !m) { toast("보낼 예약번호나 바꾼 시각이 아직 없어요"); return; }
+  try { if (navigator.share) { await navigator.share({ title: "뉴질랜드 여행 앱", text: "이 링크로 열면 예약번호와 바뀐 시간이 들어와요.", url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast("링크를 복사했어요. 가족 대화방에 붙여 넣으세요."); }
+  catch { showBig(`<div style="padding:10px 4px 20px"><b>이 링크를 길게 눌러 복사하세요</b><textarea readonly style="width:100%;height:160px;margin-top:10px;font-size:13px">${esc(url)}</textarea></div>`); }
+}
+function importShare() {
+  const m = /^#share=([\w-]+)/.exec(location.hash); if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search + "#info");
+  let d; try { d = b64d(m[1]); } catch { toast("공유 링크가 깨졌어요. 다시 받아 주세요."); return; }
+  const ok = new Set(BOOK.map((r) => r.k)), ids = new Set(TRIP.flatMap((q) => q.events).map((e) => e.id));
+  const nb = Object.entries(d.b || {}).filter(([k, v]) => ok.has(k) && typeof v === "string" && v.length <= 60);
+  const no = Object.entries(d.o || {}).filter(([k, v]) => ids.has(k) && typeof v === "string" && !isNaN(Date.parse(v)));
+  if (!nb.length && !no.length) return;
+  if (!confirm(`가족이 보낸 정보를 이 휴대폰에 넣을까요?\n\n예약번호 ${nb.length}개, 바뀐 시각 ${no.length}개`)) return;
+  const b = book(); nb.forEach(([k, v]) => (b[k] = v.trim())); LS.set("book", b);
+  if (no.length) { const o = over(), f = LS.get("fired", {}); no.forEach(([k, v]) => { o[k] = v; Object.keys(f).forEach((x) => x.startsWith(k + ":") && delete f[x]); }); LS.set("over", o); LS.set("fired", f); }
+  toast("넣었어요. 정보 탭에서 확인하세요.");
+}
+document.addEventListener("click", (ev) => {
+  const g = ev.target.closest("[data-big]"); if (!g) return;
+  const txt = g.dataset.big, num = (/예약번호 (.+)$/.exec(txt) || [])[1];
+  showBig(`<div style="padding:20px 6px 30px;text-align:center">${num ? `<div class="muted">Booking reference</div><div style="font-size:46px;font-weight:850;letter-spacing:.06em;margin:14px 0;word-break:break-all">${esc(num)}</div>` : ""}<div style="font-size:${num ? 16 : 28}px;font-weight:700;line-height:1.35">${esc(num ? txt.replace(/ ?·? ?예약번호 .+$/, "") : txt)}</div><div class="tiny" style="margin-top:18px">직원에게 이 화면을 보여 주세요</div></div>`);
+});
+document.addEventListener("change", (ev) => {
+  const i = ev.target.closest("[data-book]"); if (!i) return;
+  const b = book(), v = i.value.trim(); v ? (b[i.dataset.book] = v) : delete b[i.dataset.book]; LS.set("book", b); toast(v ? "저장했어요 (이 휴대폰에만)" : "지웠어요");
+});
 
 // ─── 화면: 오늘 ───
 async function vToday() {
   const t = now(), { state, day } = curDay(t);
   let h = "";
   if (SIM) h += `<div class="card glass" style="padding:12px 16px"><div class="row"><span>🕰️ 미리보기 시각: <b>${md(t)} ${hm(t)}</b> (뉴질랜드)</span><span class="sp"></span><button class="btn sm soft" id="simOff">실제 시각</button></div></div>`;
+  if (SIMPOS()) h += `<div class="card glass" style="padding:12px 16px"><div class="row"><span>📍 가상 위치: <b>${esc((PLACES[SIMPOS().k] || {}).ko || "")}</b><div class="tiny">실제 위치가 아니에요. 여행 중에는 꼭 끄세요.</div></span><span class="sp"></span><button class="btn sm soft" id="simPOff">실제 위치</button></div></div>`;
   if (state === "pre") {
     const dd = Math.ceil((TRIP[0].start - t) / DAY);
     h += `<div class="card glass"><div class="muted small">2027. 2. 13(토) – 2. 21(일) · 퀸스타운 4박 · 테카포 2박 · 크라이스트처치 1박</div>
@@ -326,7 +386,7 @@ async function vToday() {
     h += `<div class="card glass"><h3>🗓️ 오늘 일정</h3>${timeline(day, t)}</div>`;
     h += packCard(day);
     const nxt = DAYS[day.i + 1];
-    if (nxt && shift(t, day.off).getUTCHours() >= 17) h += packCard(nxt, `🌙 내일(${nxt.label}) 챙길 것`);
+    if (nxt && shift(t, day.off).getUTCHours() >= 17) { h += tomorrowCard(nxt); h += packCard(nxt, `🌙 내일(${nxt.label}) 챙길 것`); }
     if (day.tips) h += `<div class="card glass"><h3>💡 오늘의 팁</h3><ul style="margin:0;padding-left:20px">${day.tips.map((x) => `<li style="margin:4px 0">${esc(x)}</li>`).join("")}</ul></div>`;
     const reg = ["qt", "tk", "ch"].includes(day.region) ? day.region : null;
     if (reg) {
@@ -339,6 +399,7 @@ async function vToday() {
     }
   }
   $("v-today").innerHTML = h;
+  if ($("simPOff")) $("simPOff").onclick = realPos;
   if ($("simOff")) $("simOff").onclick = () => { LS.set("sim", null); SIM = null; render(); };
   if (state === "trip") weather(day).then((v) => { const b = $("wxbox"); if (!b) return; const R = REGION[day.region] || {};
     if (!v) { if (R.climate) b.innerHTML = `<div class="small muted" style="margin-top:8px">🌡️ ${esc(R.climate)}</div>`; return; }
@@ -389,14 +450,14 @@ function vMove() {
   h += nextCard(t);
   let lastDay = null;
   h += `<div class="card glass"><h3>🚌 모든 이동</h3>`;
-  for (const e of TRANS) {
-    const p = plan(e, t), off = evOff(e), offOn = !alarmOff()[e.id];
+  for (const e of transSorted()) {
+    const p = plan(e, t), off = evOff(e), offOn = alarmOn(e);
     if (e.day !== lastDay) { h += `<div class="tiny" style="margin-top:12px;font-weight:800;color:var(--acc)">${e.day.label} · ${e.day.date.slice(5).replace("-", "/")}</div>`; lastDay = e.day; }
     h += `<div class="leg" style="${p.st.c === "past" ? "opacity:.5" : ""}"><span style="font-size:22px">${KIND[e.kind]}</span><div style="flex:1;min-width:0">
       <div style="font-weight:800">${hm(p.dep, off)} ${esc(e.title)}</div>
       <div class="small muted">📍 ${esc(p.P ? p.P.ko : "")} · ${hm(p.at, off)}까지 도착 · ${hm(p.leave, off)} 출발</div>
       <div class="small" style="margin-top:3px"><span class="pill ${p.st.c === "bad" ? "bad" : p.st.c === "warn" ? "warn" : p.st.c === "here" ? "acc" : p.st.c === "ok" ? "ok" : ""}">${esc(p.st.x)}</span></div>
-      <div class="btns" style="margin-top:8px"><button class="btn sm soft" data-go="${tgt(placeTarget(e.wait.place))}">🧭 안내</button><button class="btn sm soft" data-edit="${e.id}">시간 바꾸기</button></div></div>
+      <div class="btns" style="margin-top:8px"><button class="btn sm soft" data-go="${tgt(placeTarget(e.wait.place))}">🧭 안내</button><button class="btn sm soft" data-edit="${e.id}">시간 바꾸기</button>${/예약번호/.test(refOf(e)) ? `<button class="btn sm soft" data-big="${esc(refOf(e))}">🔖 ${esc(refOf(e).replace(/^.*예약번호 /, ""))}</button>` : ""}</div></div>
       <div class="switch ${offOn ? "on" : ""}" data-alarm="${e.id}" title="알람"></div></div>`;
   }
   h += `</div>`;
@@ -407,7 +468,7 @@ function vMove() {
   $("mvIcs").onclick = ics;
   $("mvTest").onclick = () => { unlockAudio(); ring("알람 소리 시험", "이렇게 울려요. 소리가 작으면 휴대폰 음량을 올려 주세요.", null); };
 }
-document.addEventListener("click", (ev) => { const s = ev.target.closest("[data-alarm]"); if (!s) return; const o = alarmOff(), id = s.dataset.alarm; o[id] ? delete o[id] : (o[id] = 1); LS.set("alarmOff", o); render(); });
+document.addEventListener("click", (ev) => { const s = ev.target.closest("[data-alarm]"); if (!s) return; const id = s.dataset.alarm, e = TRANS.find((x) => x.id === id), o = LS.get("alarmSet", {}); o[id] = !alarmOn(e); LS.set("alarmSet", o); render(); });
 
 // ─── 화면: 주변 ───
 let nearF = "all", nearR = null, nmap = null, nLayer = null, meMk = {};
@@ -504,6 +565,12 @@ function vInfo() {
     <div class="leg" style="display:block"><b>🚕 택시 기사에게 보여 줄 숙소 주소</b><div class="btns">${ADDR.map((a, i) => `<button class="btn sm soft" data-addr="${i}">${esc(a[0])}</button>`).join("")}</div></div>
     <div class="leg" style="display:block"><b>🗣️ 상황별 영어 한마디</b> <span class="tiny">누르면 크게 보여 줘요</span>
       ${PHRASES.map(([g, list], gi) => `<details style="margin-top:8px"><summary style="font-weight:750;cursor:pointer">${g}</summary>${list.map((p, pi) => `<div class="plc" data-ph="${gi}:${pi}" style="cursor:pointer"><div style="flex:1"><div class="small muted">${esc(p[0])}</div><div style="font-weight:700">${esc(p[1])}</div></div></div>`).join("")}</details>`).join("")}</div></div>`;
+  const bk = book();
+  h += `<div class="card glass"><h3>🔖 예약번호 보관함</h3>
+    <p class="small muted" style="margin:0 0 8px">여기에 적은 번호는 이 휴대폰에만 저장돼요. 일정과 교통 화면에 함께 나오고, 누르면 크게 보여 줘요.</p>
+    ${BOOK.map((r) => `<div class="row" style="margin-top:8px;flex-wrap:wrap"><label class="small" style="flex:1 1 150px" for="bk-${r.k}">${esc(r.label)}</label><input id="bk-${r.k}" data-book="${r.k}" value="${esc(bk[r.k] || "")}" placeholder="번호" autocapitalize="characters" autocomplete="off" style="flex:1 1 130px;min-width:0;font-weight:750;letter-spacing:.04em"></div>`).join("")}
+    <div class="btns" style="margin-top:14px"><button class="btn sm" id="shareGo">👨‍👩‍👧 가족에게 보내기</button></div>
+    <p class="tiny" style="margin:8px 0 0">예약번호와 바꾼 시각을 링크 하나에 담아 보내요. 받은 사람이 그 링크로 앱을 열면 자기 휴대폰에 들어와요. 링크를 가진 사람은 번호를 볼 수 있으니 가족 대화방에만 보내세요.</p></div>`;
   h += `<div class="card glass"><h3>🆘 응급 상황</h3>
     <a class="callbtn sos" href="tel:111"><span style="font-size:26px">🚑</span><div><div class="n">111</div><div class="small">생명이 위험하면 즉시 (경찰·구급·소방)</div></div></a>
     <a class="callbtn" href="tel:0800611116"><span style="font-size:26px">☎️</span><div><div class="n">0800 611 116</div><div class="small">Healthline — 응급인지 모르겠을 때 (24시간 무료)</div></div></a>
@@ -514,7 +581,7 @@ function vInfo() {
     <div class="small muted" style="margin-top:10px">진료 전에 전화로 물어보기 (화면을 보여 줘도 돼요):</div>
     <div class="phrase">We are tourists from South Korea. We're not enrolled with a GP. Can we see a doctor as casual patients?</div>
     <ol class="small" style="padding-left:20px;margin:10px 0 0"><li>여권과 여행자 보험 정보를 가지고 진료받는다.</li><li>영수증·진료 기록·처방전·검사 결과를 보관한다.</li><li>다친 경우 의료진에게 ACC(사고 보상) 청구 대상인지 물어본다.</li><li>이후 보험사에 연락해 보험금 청구나 직접 지불 서비스를 확인한다.</li></ol></div>`;
-  h += `<div class="card glass"><h3>✈️ 항공편</h3><table class="t">${FLIGHTS.map((f) => `<tr><td><b>${esc(f[1])}</b><div class="small muted">${esc(f[0])}</div></td><td>${esc(f[2])}${f[3] ? `<div class="small" style="color:#6a3fd0">예약번호 ${esc(f[3])}</div>` : ""}</td></tr>`).join("")}</table></div>`;
+  h += `<div class="card glass"><h3>✈️ 항공편</h3><table class="t">${FLIGHTS.map((f, i) => `<tr><td><b>${esc(f[1])}</b><div class="small muted">${esc(f[0])}</div></td><td>${esc(f[2])}${bk[i < 2 ? "air1" : "air2"] ? `<div class="small" style="color:#6a3fd0;cursor:pointer" data-big="${esc(f[1])} · 예약번호 ${esc(bk[i < 2 ? "air1" : "air2"])}">예약번호 ${esc(bk[i < 2 ? "air1" : "air2"])}</div>` : ""}</td></tr>`).join("")}</table></div>`;
   h += `<div class="card glass"><h3>🏨 숙소</h3>${STAYS.map((s) => `<div class="plc"><div class="em">🏨</div><div style="flex:1"><div class="nm">${esc(s[1])}</div><div class="ds">${esc(s[0])} · ${esc(s[2])}</div></div><button class="btn sm soft" data-go="${tgt(placeTarget(s[3]))}">안내</button></div>`).join("")}</div>`;
   h += `<div class="card glass"><h3>💴 여행 경비</h3><table class="t">${BUDGET.map((b) => `<tr><td>${esc(b[0])}</td><td class="num">${b[1] ? won(b[1]) : `<span class="muted">미정</span>`}</td></tr>`).join("")}<tr><th>합계 (정해진 것)</th><th class="num" style="color:var(--ink);font-size:16px">${won(total)}</th></tr></table></div>`;
   h += `<div class="card glass"><h3>🛍️ 기념품</h3>${SOUVENIR.map((s) => `<div class="leg"><span style="font-size:20px">🎁</span><div><b>${esc(s[0])}</b><div class="small muted">${esc(s[1])}</div></div></div>`).join("")}</div>`;
@@ -528,6 +595,7 @@ function vInfo() {
     <div class="btns" style="margin-top:14px"><button class="btn sm soft" id="rsFired">알람 기록 지우기</button><button class="btn sm soft" id="rsAll">체크리스트 초기화</button></div>
     <p class="tiny" style="margin:12px 0 0">모든 기록은 이 휴대폰에만 저장돼요. 지도: © OpenStreetMap · 날씨: Open-Meteo</p></div>`;
   $("v-info").innerHTML = h;
+  $("shareGo").onclick = doShare;
   const cxN = $("cxN"), cxK = $("cxK");
   cxN.oninput = () => (cxK.value = cxN.value ? Math.round(+cxN.value * rate.v) : "");
   cxK.oninput = () => (cxN.value = cxK.value ? (+cxK.value / rate.v).toFixed(2) : "");
@@ -535,7 +603,7 @@ function vInfo() {
   if (Date.now() - rate.at > 12 * HOUR) fetch("https://open.er-api.com/v6/latest/NZD").then((r) => r.json()).then((j) => { const k = j && j.rates && j.rates.KRW; if (k) { LS.set("rate", { v: k, at: Date.now(), live: true }); if (VIEW === "info" && !(document.activeElement && document.activeElement.tagName === "INPUT")) vInfo(); } }).catch(() => {});
   $("simGo").onclick = () => { const v = $("simT").value; if (!v) return; SIM = { t: Date.parse(v + ":00+13:00"), real: Date.now() }; LS.set("sim", SIM); LS.set("fired", {}); toast("미리보기 시각으로 바꿨어요"); show("today"); };
   if ($("simStop")) $("simStop").onclick = () => { SIM = null; LS.set("sim", null); render(); };
-  $("simPGo").onclick = () => { const k = $("simP").value; if (!k) { LS.set("simpos", null); POS = null; if (watchId != null) { navigator.geolocation.clearWatch(watchId); watchId = null; } startGPS(); } else { const p = PLACES[k]; LS.set("simpos", { k, lat: p.lat + 0.0004, lon: p.lon + 0.0006 }); startGPS(); } toast("위치를 바꿨어요"); render(); };
+  $("simPGo").onclick = () => { const k = $("simP").value; if (!k) { realPos(); return; } else { const p = PLACES[k]; LS.set("simpos", { k, lat: p.lat + 0.0004, lon: p.lon + 0.0006 }); startGPS(); } toast("위치를 바꿨어요"); render(); };
   $("rsFired").onclick = () => { LS.set("fired", {}); LS.set("snooze", []); toast("알람 기록을 지웠어요"); };
   $("rsAll").onclick = () => { if (confirm("체크한 준비물과 더한 물건을 모두 지울까요?")) { LS.set("pack", {}); LS.set("packx", {}); render(); } };
 }
@@ -582,7 +650,7 @@ function toast(s) { const t = $("toast"); t.textContent = s; t.classList.add("on
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").then((r) => (swReg = r)).catch(() => {});
 (async () => {
   try { const p = await navigator.permissions?.query({ name: "geolocation" }); if (SIMPOS() || (p && p.state === "granted") || LS.get("gpsOn")) startGPS(); } catch { if (SIMPOS()) startGPS(); }
-  gpsLabel();
+  gpsLabel(); importShare();
   const h = location.hash.slice(1); show(VIEWS[h] ? h : "today");
   if (LS.get("wakeWanted")) toggleWake().catch(() => {});
 })();
