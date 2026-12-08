@@ -71,7 +71,7 @@ function startCompass() {
 }
 
 // ─── 교통 대기 계획: 어디서, 언제 출발해야 하나 ───
-function stayOf(e) { const r = e.day.region; return r === "qt" ? PLACES.ramada : r === "tk" ? PLACES.alpine : r === "ch" ? (e.day.key === "d9" ? PLACES.lylo : null) : null; }
+function stayOf(e) { const r = (PLACES[e.wait.place] || {}).region || e.day.region; return r === "qt" ? PLACES.ramada : r === "tk" ? PLACES.alpine : r === "ch" ? (e.day.key === "d9" ? PLACES.lylo : null) : null; }
 function plan(e, t = now()) {
   const P = PLACES[e.wait.place], dep = evT(e), at = dep - e.wait.lead * MIN;
   let dist = null, walk = 0, src = "plan";
