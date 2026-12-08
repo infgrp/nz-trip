@@ -42,7 +42,7 @@ export function NextCard({ t }) {
       <div className="mt-2.5 text-[14.5px] text-white/90">{e.wait.note}</div>
       <div className="mt-3.5 flex flex-wrap gap-2">
         {tp && <Btn kind="white" onClick={() => C.openGuide(tp)}>🧭 길 안내</Btn>}
-        {(ref || C.bookOf(e)) && <Btn kind="ghost" onClick={() => C.openSheet({ type: "event", id: e.id })}>🔖 {C.numOf(e) || "예약 정보"}</Btn>}
+        {(ref || C.bookOf(e)) && <Btn kind="ghost" onClick={() => C.openSheet({ type: "event", id: e.id })}>🔖 {C.numOf(e) || "예약·티켓"}</Btn>}
       </div>
     </Card>
   );
@@ -71,7 +71,7 @@ export function Timeline({ day, t }) {
               <span className="mr-1">{C.KIND[e.kind] || "•"}</span><span className="font-bold">{e.title}</span>
               {e.end && <span className="text-[14px] text-sub"> → {C.hm(Date.parse(e.end), C.offOf(e.end))} 도착</span>}
               {edited ? <Pill kind="warn" className="ml-1.5">시간 바꿈</Pill> : e.editable ? <Pill className="ml-1.5">시간 확인 필요</Pill> : null}
-              {(ref || hasBook) && <div><button onClick={(ev) => { ev.stopPropagation(); C.openSheet({ type: "event", id: e.id }); }} className="mt-1.5 inline-flex rounded-full border border-white/30 bg-white/[.16] px-[11px] py-1 text-left text-[13.5px] font-bold text-white">🔖 {ref || "예약 정보 보기"}</button></div>}
+              {(ref || hasBook) && <div><button onClick={(ev) => { ev.stopPropagation(); C.openSheet({ type: "event", id: e.id }); }} className="mt-1.5 inline-flex rounded-full border border-white/30 bg-white/[.16] px-[11px] py-1 text-left text-[13.5px] font-bold text-white">🔖 {ref || "예약·티켓 보기"}</button></div>}
               <AnimatePresence initial={false}>
                 {isOpen && (
                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} className="overflow-hidden text-[15px] text-sub">

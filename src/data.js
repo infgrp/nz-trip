@@ -233,21 +233,38 @@ const PHRASES = [
 // 예약 정보 칸. 값은 저장소에 넣지 않는다 — 각 휴대폰에만 저장하고, 가족에게는 '보내기' 링크로 전한다.
 // ev: 그 예약번호를 보여 줄 일정 id
 // 노션 문서(비공개 — 노션에 로그인한 가족만 열 수 있다)
-const DOC_MAIN = "https://app.notion.com/p/41c8758df63080c9b30eca41b9d44c1d";
+// 노션 문서 주소 (여행 일정 PDF 의 링크 그대로). 로그인한 가족만 열린다.
+const N = (id) => "https://app.notion.com/p/" + id;
+const DOC_AIR = N("41c8758df63080c9b30eca41b9d44c1d");   // 항공권 정보 이미지 — 항공편에만 쓴다
+const PAY = "🎫 예약·결제 문서", SCH = "🗓️ 일정 문서";
+// docs: [버튼 이름, 주소] — PAY 는 경비 표의 그 항목, SCH 는 일정 표의 그 항목
 const BOOK = [
-  { k: "air1", label: "항공 예약번호 (출국: 대한항공·에어뉴질랜드)", ev: ["ke411", "nz637"] },
-  { k: "air2", label: "항공 예약번호 (귀국: 콴타스·대한항공)", ev: ["qf132", "ke408"] },
-  { k: "ic1", label: "시외버스 퀸스타운 → 테카포", ev: ["ic1"] },
-  { k: "ic2", label: "시외버스 테카포 → 크라이스트처치", ev: ["ic2"] },
-  { k: "milford", label: "밀포드 사운드 투어", ev: ["milford"] },
-  { k: "skippers", label: "스키퍼스 캐니언 투어", ev: ["skippers"] },
-  { k: "mtcook", label: "마운트 쿡 투어", ev: ["mtcook"] },
-  { k: "onsen", label: "온센 핫 풀", ev: ["onsen"] },
-  { k: "bounce", label: "짐 보관 (Bounce)", ev: ["bag8", "toLylo"] },
-  { k: "ramada", label: "숙소: 라마다 퀸스타운", ev: ["in2", "out6"] },
-  { k: "alpine", label: "숙소: 알파인 스튜디오 (테카포)", ev: ["in6", "out8"] },
-  { k: "lylo", label: "숙소: 라일로 크라이스트처치", ev: [] },
-  { k: "insure", label: "여행자 보험 증권번호·연락처", ev: [] },
+  { k: "air1", label: "항공 예약번호 (출국: 대한항공·에어뉴질랜드)", ev: ["ke411", "nz637"],
+    docs: [["✈️ 항공권 이미지", DOC_AIR], [PAY, N("3d88758df6308247ad4881dc0970b26f")], [SCH, N("1578758df63083209ded0168bfbfda41")]] },
+  { k: "air2", label: "항공 예약번호 (귀국: 콴타스·대한항공)", ev: ["qf132", "ke408"],
+    docs: [["✈️ 항공권 이미지", DOC_AIR], [PAY, N("3d88758df6308247ad4881dc0970b26f")], ["🗓️ 일정: 크라이스트처치 → 브리즈번", N("41d8758df63080b0a3fef12325a1e01e")], ["🗓️ 일정: 브리즈번 → 인천", N("41d8758df6308068870afaf8ee6f48c6")]] },
+  { k: "ic1", label: "시외버스 퀸스타운 → 테카포", ev: ["ic1"],
+    docs: [[PAY, N("5318758df6308230802a811bc9858091")], [SCH, N("08-05-41d8758df630805999ccd81fb212b862")]] },
+  { k: "ic2", label: "시외버스 테카포 → 크라이스트처치", ev: ["ic2"],
+    docs: [[PAY, N("5318758df6308230802a811bc9858091")], [SCH, N("12-50-41d8758df63080c2ac6dfc425cfa8594")]] },
+  { k: "milford", label: "밀포드 사운드 투어", ev: ["milford"],
+    docs: [[PAY, N("1db8758df6308202a76b819fd4a64df8")], [SCH, N("08-15-41d8758df63080a7b5b6db456cca1dcc")], ["📍 픽업 장소 문서", N("41d8758df630804ab939cef2c2ab891a")]] },
+  { k: "skippers", label: "스키퍼스 캐니언 투어", ev: ["skippers"],
+    docs: [[PAY, N("41d8758df63080448bb0d95caf118213")], [SCH, N("13-00-41d8758df63080ddbd63ca780dace229")], ["📍 픽업 장소 문서", N("41d8758df63080ca9a0ff3676d32f261")]] },
+  { k: "mtcook", label: "마운트 쿡 투어", ev: ["mtcook"],
+    docs: [[PAY, N("41d8758df6308044b863d4208362a720")], [SCH, N("10-00-41d8758df630805f9f75cbbb764b7fe7")], ["📍 픽업 장소 문서", N("41d8758df6308013a68bcea94cc6b78f")]] },
+  { k: "onsen", label: "온센 핫 풀", ev: ["onsen"],
+    docs: [[PAY, N("41d8758df630808cb434db3e97742469")], [SCH, N("19-00-ace8758df6308253895f01e441ac442f")]] },
+  { k: "bounce", label: "짐 보관 (Bounce)", ev: ["bag8", "toLylo"],
+    docs: [[PAY, N("0398758df63082a68009019845e9dcf6")], [SCH, N("41d8758df63080809f7dc8f3e68538b9")]] },
+  { k: "ramada", label: "숙소: 라마다 퀸스타운", ev: ["in2", "out6"],
+    docs: [["🏨 숙소 문서", STAYS[0][4]], [PAY, N("e338758df6308336bd8581acecd558aa")], ["🗓️ 일정: 체크인", N("0cf8758df63082fd9c8c01ff47080b8a")]] },
+  { k: "alpine", label: "숙소: 알파인 스튜디오 (테카포)", ev: ["in6", "out8"],
+    docs: [["🏨 숙소 문서", STAYS[1][4]], [PAY, N("41d8758df6308077978bcb5d0c06152d")], ["🗓️ 일정: 체크인", N("41d8758df63080f9a906ee209b27e5d2")]] },
+  { k: "lylo", label: "숙소: 라일로 크라이스트처치", ev: [],
+    docs: [["🏨 숙소 문서", STAYS[2][4]], [PAY, N("41d8758df63080798b1ef4885d043bda")], ["🗓️ 일정: 체크인", N("41d8758df63080b4bcc6f1585db6cb5f")]] },
+  { k: "insure", label: "여행자 보험 증권번호·연락처", ev: [],
+    docs: [[PAY, N("b6c8758df630825ea7ab81ff6b23e039")]] },
 ];
 
-export { PLACES, FOOD, SIGHTS, REGION, DAYS, FLIGHTS, STAYS, BUDGET, SOUVENIR, TIPS, MED_STEPS, ADDR, PHRASES, DOC_MAIN, BOOK };
+export { PLACES, FOOD, SIGHTS, REGION, DAYS, FLIGHTS, STAYS, BUDGET, SOUVENIR, TIPS, MED_STEPS, ADDR, PHRASES, BOOK };
