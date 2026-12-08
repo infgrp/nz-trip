@@ -295,7 +295,7 @@ function nextCard(t = now()) {
     <div class="grid">
       <div class="cell"><span>기다릴 곳</span><b style="font-size:16px">${esc(p.P ? p.P.ko : "")}</b>${p.P && p.P.approx ? `<span class="tiny">대략 위치 · 메일의 픽업 장소 확인</span>` : ""}</div>
       <div class="cell"><span>${e.wait.lead}분 전까지 도착</span><b>${hm(p.at, off)}</b></div>
-      <div class="cell"><span>${p.src === "gps" ? "지금 여기서" : "숙소에서"}</span><b>${p.dist != null && p.src === "gps" ? fmtD(p.dist) : p.walk ? "걸어서" : "—"}</b>${p.walk ? `<span>걸어서 약 ${p.walk}분</span>` : p.dist != null ? `<span>다른 지역이에요</span>` : `<span>위치를 켜면 정확해져요</span>`}</div>
+      <div class="cell"><span>${p.src === "gps" ? "지금 여기서" : "숙소에서"}</span><b>${p.dist != null && p.src === "gps" ? fmtD(p.dist) : p.walk && stayOf(e) && p.P ? fmtD(hav(stayOf(e), p.P)) : "—"}</b>${p.walk ? `<span>걸어서 약 ${p.walk}분</span>` : p.dist != null ? `<span>다른 지역이에요</span>` : `<span>위치를 켜면 정확해져요</span>`}</div>
       <div class="cell"><span>출발할 시각</span><b>${hm(p.leave, off)}</b><span>${alarmOff()[e.id] ? "알람 꺼짐" : "⏰ 알람 켜짐"}</span></div>
     </div>
     <div class="status ${p.st.c}"><span style="font-size:24px">${p.st.i}</span><span>${esc(p.st.x)}</span></div>
