@@ -1,17 +1,18 @@
 @import "tailwindcss";
 
-/* 글자는 흰색, 카드는 배경이 비쳐 보이는 반투명 유리 */
-@theme {
+/* 낮에 밖에서 보는 앱: 카드는 우윳빛 유리(밝은 바탕), 글자는 짙은 남색. 밤에는 짙은 유리에 흰 글자로 바뀐다. */
+@theme inline {
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-  --color-ink: #ffffff;
-  --color-sub: rgba(255, 255, 255, 0.86);
-  --color-dim: rgba(255, 255, 255, 0.7);
-  --color-hi: #b4f0ff;
-  --color-acc: #0a5fe0;
-  --color-ok: #b8ffdf;
-  --color-warn: #ffe6a8;
-  --color-bad: #ff4d6a;
-  --color-line: rgba(255, 255, 255, 0.2);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-dim: var(--dim);
+  --color-hi: var(--hi);
+  --color-acc: var(--acc);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: #e0314b;
+  --color-line: var(--line);
+  --color-rail: var(--rail);
 }
 
 :root {
@@ -20,23 +21,48 @@
   --s1: #0f55d6; --s2: #1f7fee; --s3: #3fa9f5; --s4: #6fd0f2; --orb: #fff6c9; --orbglow: rgba(255,240,170,.6);
   --m1: #7db8f2; --m2: #4d95ea; --m3: #2f76dc; --snow: #ffffff; --lake1: #35c9dc; --lake2: #0f62c4;
   --b1: #39e6ff; --b2: #8f7dff; --b3: #ff9fd0; --b4: #5dffc4;
+  /* 글자와 유리 (낮) — 햇빛 아래에서도 읽히도록 글자와 바탕의 명암 차이를 크게 둔다 */
+  --ink: #0a1d3d; --sub: #2f3e5a; --dim: #45536e; --hi: #0a52c4; --acc: #0a5fe0; --acc2: #2f86ff; --ok: #0a7350; --warn: #8a5000;
+  --line: rgba(10,29,61,.11); --rail: rgba(10,29,61,.24);
+  --glass-bg: linear-gradient(150deg, rgba(255,255,255,.86) 0%, rgba(255,255,255,.7) 100%);
+  --glass-line: rgba(255,255,255,.95); --glass-sheen: rgba(255,255,255,.6);
+  --glass-shadow: 0 24px 48px -26px rgba(6,32,96,.55), 0 3px 10px -4px rgba(6,32,96,.16), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(10,40,110,.06);
+  --solid-bg: linear-gradient(170deg, rgba(255,255,255,.96) 0%, rgba(240,247,255,.93) 100%);
+  --hero-bg: linear-gradient(180deg, rgba(255,255,255,.9) 0%, rgba(236,246,255,.8) 52%, rgba(196,229,255,.72) 100%);
+  --well: rgba(10,40,100,.055); --well-line: rgba(10,40,100,.1);
+  --soft-bg: rgba(10,95,224,.1); --soft-line: rgba(10,95,224,.2); --soft-ink: #0a4dba;
+  --chip-bg: rgba(255,255,255,.8); --chip-line: rgba(255,255,255,.95);
+  --field-bg: rgba(255,255,255,.78); --field-line: rgba(10,40,100,.2);
+  color-scheme: light;
 }
 body[data-sky="dawn"] { --s1: #2b47b8; --s2: #6a6fd8; --s3: #d98aa8; --s4: #f2a878; --orb: #ffe9b8; --orbglow: rgba(255,190,140,.65);
   --m1: #8f8fe0; --m2: #6a6fd0; --m3: #4d55be; --lake1: #c98ab0; --lake2: #4a56c0; --b1: #ffb38a; --b2: #a08bff; --b3: #ff8fb8; --b4: #7fd6ff; }
 body[data-sky="dusk"] { --s1: #23308f; --s2: #5b48b0; --s3: #cf5f8c; --s4: #f08a5c; --orb: #ffd9a0; --orbglow: rgba(255,160,110,.7);
   --m1: #7a66c8; --m2: #5b4bb0; --m3: #40359a; --lake1: #d9709a; --lake2: #3a3aa8; --b1: #ff8f6a; --b2: #b07dff; --b3: #ff6fa8; --b4: #ffd27a; }
 body[data-sky="night"] { --s1: #050f30; --s2: #0c2260; --s3: #1b3f90; --s4: #2f62b8; --orb: #f4f7ff; --orbglow: rgba(190,215,255,.5);
-  --m1: #23448f; --m2: #1a3478; --m3: #12265e; --snow: #cfe0ff; --lake1: #2456a8; --lake2: #0c2460; --b1: #3fb6ff; --b2: #7a5cff; --b3: #c86bff; --b4: #2ff0d0; }
+  --m1: #23448f; --m2: #1a3478; --m3: #12265e; --snow: #cfe0ff; --lake1: #2456a8; --lake2: #0c2460; --b1: #3fb6ff; --b2: #7a5cff; --b3: #c86bff; --b4: #2ff0d0;
+  --ink: #ffffff; --sub: rgba(255,255,255,.86); --dim: rgba(255,255,255,.7); --hi: #a6e6ff; --acc: #2f86ff; --acc2: #63b0ff; --ok: #b8ffdf; --warn: #ffe6a8;
+  --line: rgba(255,255,255,.16); --rail: rgba(255,255,255,.34);
+  --glass-bg: linear-gradient(150deg, rgba(22,44,110,.66) 0%, rgba(8,20,62,.58) 100%);
+  --glass-line: rgba(255,255,255,.2); --glass-sheen: rgba(255,255,255,.1);
+  --glass-shadow: 0 24px 50px -24px rgba(0,6,30,.8), inset 0 1px 0 rgba(255,255,255,.22);
+  --solid-bg: linear-gradient(170deg, rgba(22,46,116,.94) 0%, rgba(8,20,62,.95) 100%);
+  --hero-bg: linear-gradient(180deg, rgba(26,52,128,.7) 0%, rgba(10,24,72,.6) 100%);
+  --well: rgba(255,255,255,.1); --well-line: rgba(255,255,255,.2);
+  --soft-bg: rgba(255,255,255,.14); --soft-line: rgba(255,255,255,.3); --soft-ink: #ffffff;
+  --chip-bg: rgba(16,34,90,.62); --chip-line: rgba(255,255,255,.24);
+  --field-bg: rgba(255,255,255,.1); --field-line: rgba(255,255,255,.32);
+  color-scheme: dark; }
 
 @layer base {
   * { -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
-  body { font-family: var(--font-sans); color: var(--color-ink); font-size: 17px; line-height: 1.5; letter-spacing: -0.015em; -webkit-font-smoothing: antialiased; background: var(--s2); overflow-x: hidden; }
+  body { font-family: var(--font-sans); color: var(--ink); font-size: 17px; line-height: 1.5; letter-spacing: -0.015em; -webkit-font-smoothing: antialiased; background: var(--s2); overflow-x: hidden; }
   button { cursor: pointer; }
-  input, select, textarea { font: inherit; padding: 11px 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,.42); background: rgba(255,255,255,.16); color: #fff; outline: none; min-width: 0; color-scheme: dark;
-    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); transition: box-shadow .15s, border-color .15s, background .15s; }
-  input::placeholder { color: rgba(255,255,255,.62); }
-  input:focus, select:focus { border-color: #fff; background: rgba(255,255,255,.24); box-shadow: 0 0 0 4px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.35); }
+  input, select, textarea { font: inherit; padding: 11px 14px; border-radius: 16px; border: 1.5px solid var(--field-line); background: var(--field-bg); color: var(--ink); outline: none; min-width: 0;
+    box-shadow: inset 0 1px 2px rgba(10,40,100,.08); transition: box-shadow .15s, border-color .15s, background .15s; }
+  input::placeholder { color: var(--dim); opacity: .85; }
+  input:focus, select:focus, textarea:focus { border-color: var(--acc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 22%, transparent); }
   option { color: #0a2540; background: #fff; }
 }
 
@@ -61,31 +87,39 @@ body[data-sky="night"] { --s1: #050f30; --s2: #0c2260; --s3: #1b3f90; --s4: #2f6
   .scene path, .scene rect { transition: fill 1.2s; }
 
   /* ── 글래스모피즘 ──
-     바탕은 거의 투명한 흰색, 뒤 배경은 흐리게, 테두리는 밝은 선, 위쪽 모서리에 반사광 */
-  .glass { position: relative; overflow: hidden;
-    background: linear-gradient(135deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.07) 100%);
-    -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(.93); backdrop-filter: blur(16px) saturate(170%) brightness(.93);
-    border: 1px solid rgba(255,255,255,.36);
-    box-shadow: 0 22px 50px -24px rgba(0,22,80,.6), inset 0 1px 0 rgba(255,255,255,.6), inset 1px 0 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.08); }
+     우윳빛 유리: 뒤 풍경의 색은 은은히 번지되 글자가 놓이는 바탕은 충분히 밝다. 가장자리에 밝은 테, 위쪽에 반사광 */
+  .glass { position: relative; overflow: hidden; background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(22px) saturate(190%); backdrop-filter: blur(22px) saturate(190%);
+    border: 1px solid var(--glass-line); box-shadow: var(--glass-shadow); }
   .glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background:
-    linear-gradient(125deg, rgba(255,255,255,.3) 0%, rgba(255,255,255,0) 30%), radial-gradient(80% 50% at 100% 100%, rgba(255,255,255,.1), rgba(255,255,255,0) 70%); }
+    linear-gradient(128deg, var(--glass-sheen) 0%, rgba(255,255,255,0) 34%), radial-gradient(70% 45% at 100% 100%, color-mix(in srgb, var(--b1) 16%, transparent), rgba(255,255,255,0) 70%); }
   .glass > * { position: relative; }
-  /* 창(시트·알람): 글이 많으므로 조금 더 짙은 유리 */
-  .glass-solid { background: linear-gradient(160deg, rgba(40,105,215,.5) 0%, rgba(14,48,140,.62) 100%);
-    -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%); border-color: rgba(255,255,255,.42); }
-  /* 유리 버튼 */
-  .gbtn { background: rgba(255,255,255,.17); border: 1px solid rgba(255,255,255,.42); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 18px -12px rgba(0,22,80,.7); }
-  .shadow-blue { box-shadow: 0 10px 22px -10px rgba(0,30,90,.7); }
+  /* 창(시트·알람): 글이 많으므로 거의 불투명한 유리 */
+  .glass-solid { background: var(--solid-bg); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); }
+  /* 유리 안에 살짝 파인 칸, 옅은 버튼, 날짜·분류 칩 */
+  .well { background: var(--well); border: 1px solid var(--well-line); }
+  .gbtn { background: var(--soft-bg); border: 1px solid var(--soft-line); color: var(--soft-ink); }
+  .chip-off { background: var(--chip-bg); border-color: var(--chip-line); color: var(--ink); box-shadow: 0 8px 18px -12px rgba(6,32,96,.6), inset 0 1px 0 rgba(255,255,255,.5); }
+  .solid-acc { background: linear-gradient(135deg, var(--acc2), var(--acc)); color: #fff; box-shadow: 0 10px 22px -10px rgba(8,62,170,.85), inset 0 1px 0 rgba(255,255,255,.35); }
+  .pill-base { background: var(--well); color: var(--sub); border: 1px solid var(--well-line); }
+  .pill-acc { background: color-mix(in srgb, var(--acc) 13%, transparent); color: var(--hi); border: 1px solid color-mix(in srgb, var(--acc) 22%, transparent); }
+  .pill-ok { background: rgba(22,170,118,.16); color: var(--ok); border: 1px solid rgba(22,170,118,.3); }
+  .pill-warn { background: rgba(255,176,32,.24); color: var(--warn); border: 1px solid rgba(214,140,0,.36); }
+  .pill-bad { background: rgba(224,49,75,.13); color: #b3162f; border: 1px solid rgba(224,49,75,.3); }
+  body[data-sky="night"] .pill-bad { background: rgba(255,80,110,.34); color: #ffe3e8; }
+  .pill-solid { background: var(--acc); color: #fff; border: 1px solid transparent; }
 
-  /* 맨 위 큰 카드: 유리 안에 설산과 호수가 비친다 */
-  .hero { background: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.05) 100%); border-color: rgba(255,255,255,.5); text-shadow: 0 1px 8px rgba(0,30,100,.3); }
-  .hero::before { background: radial-gradient(90% 60% at 100% 0%, rgba(255,244,190,.45) 0%, rgba(255,255,255,0) 55%), linear-gradient(125deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 30%); }
-  .hero-scene { position: absolute; left: 0; right: 0; bottom: 0; height: 132px; pointer-events: none; opacity: .8; }
-  /* 다음 교통: 푸른빛이 도는 유리 탑승권 */
-  .ticket { background: linear-gradient(135deg, rgba(110,225,255,.34) 0%, rgba(255,255,255,.1) 55%, rgba(150,130,255,.2) 100%); border-color: rgba(255,255,255,.62);
-    box-shadow: 0 0 0 1px rgba(170,240,255,.22), 0 0 44px -8px rgba(90,215,255,.55), 0 26px 60px -26px rgba(0,22,90,.75), inset 0 1px 0 rgba(255,255,255,.7); }
-  .notch { position: absolute; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.4); border: 1px solid rgba(255,255,255,.55); }
-  .night-card { background: linear-gradient(155deg, rgba(6,16,64,.62) 0%, rgba(40,84,180,.36) 100%); border-color: rgba(190,215,255,.45); }
+  /* 맨 위 큰 카드: 유리 아래쪽에 설산과 호수가 비친다 */
+  .hero { background: var(--hero-bg); }
+  .hero::before { background: radial-gradient(90% 60% at 100% 0%, rgba(255,236,160,.55) 0%, rgba(255,255,255,0) 55%), linear-gradient(128deg, var(--glass-sheen) 0%, rgba(255,255,255,0) 34%); }
+  .hero-scene { position: absolute; left: 0; right: 0; bottom: 0; height: 132px; pointer-events: none; opacity: .95; }
+  body[data-sky="night"] .hero-scene { opacity: .5; }
+  /* 다음 교통: 화면에서 하나뿐인 짙은 파란 유리 탑승권. 흰 글자로 가장 먼저 눈에 들어온다 */
+  .ticket { color: #fff; background: linear-gradient(140deg, rgba(18,92,226,.94) 0%, rgba(12,58,178,.93) 55%, rgba(62,52,186,.92) 100%); border-color: rgba(255,255,255,.5);
+    box-shadow: 0 28px 56px -26px rgba(6,30,110,.85), 0 0 0 1px rgba(10,60,170,.25), inset 0 1px 0 rgba(255,255,255,.45); }
+  .ticket::before { background: linear-gradient(128deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 36%), radial-gradient(70% 50% at 100% 100%, rgba(120,225,255,.28), rgba(255,255,255,0) 70%); }
+  .notch { position: absolute; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.72); box-shadow: inset 0 2px 4px rgba(6,30,110,.35); }
+  .night-card { color: #fff; background: linear-gradient(155deg, rgba(8,20,72,.93) 0%, rgba(30,62,150,.9) 100%); border-color: rgba(190,215,255,.45); }
   .night-card::before { background: radial-gradient(1.6px 1.6px at 78% 22%, #fff, transparent 60%), radial-gradient(1.3px 1.3px at 62% 46%, #fff, transparent 60%), radial-gradient(1.8px 1.8px at 90% 60%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 46% 16%, #fff, transparent 60%), radial-gradient(1.4px 1.4px at 30% 78%, #dfe9ff, transparent 60%), radial-gradient(1.2px 1.2px at 12% 30%, #fff, transparent 60%); }
 
   .noscroll { scrollbar-width: none; } .noscroll::-webkit-scrollbar { display: none; }

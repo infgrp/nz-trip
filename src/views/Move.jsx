@@ -26,7 +26,7 @@ export default function Move() {
           return (
             <div key={e.id}>
               {head && <div className="mt-3 text-[12.5px] font-extrabold text-hi">{e.day.label} · {e.day.date.slice(5).replace("-", "/")}</div>}
-              <div className={cx("flex items-start gap-2.5 border-b border-line py-3", p.st.c === "past" && "opacity-50")}>
+              <div className={cx("flex items-start gap-2.5 border-b border-line py-3", p.st.c === "past" && "opacity-65")}>
                 <span className="text-[22px] leading-tight">{C.KIND[e.kind]}</span>
                 <div className="min-w-0 flex-1">
                   <div className="font-extrabold"><span className="tnum">{C.hm(p.dep, off)}</span> {e.title}</div>
