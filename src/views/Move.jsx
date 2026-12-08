@@ -25,7 +25,7 @@ export default function Move() {
           const p = C.plan(e, t), off = C.evOff(e), num = C.numOf(e), head = e.day !== lastDay; lastDay = e.day;
           return (
             <div key={e.id}>
-              {head && <div className="mt-3 text-[12.5px] font-extrabold text-acc">{e.day.label} · {e.day.date.slice(5).replace("-", "/")}</div>}
+              {head && <div className="mt-3 text-[12.5px] font-extrabold text-hi">{e.day.label} · {e.day.date.slice(5).replace("-", "/")}</div>}
               <div className={cx("flex items-start gap-2.5 border-b border-line py-3", p.st.c === "past" && "opacity-50")}>
                 <span className="text-[22px] leading-tight">{C.KIND[e.kind]}</span>
                 <div className="min-w-0 flex-1">

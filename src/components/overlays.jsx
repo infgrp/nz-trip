@@ -35,8 +35,8 @@ function GuideBody({ t }) {
       {t.memo && <div className="my-1.5 text-[14.5px]">{t.memo}</div>}
       {t.approx && <div className="text-[14.5px] text-warn">⚠️ 지도 위 점은 대략 위치예요. 구글 지도는 주소로 찾아 줘요. 메일의 픽업 장소도 꼭 확인하세요.</div>}
       <Row className="my-3">
-        <div className="grid h-24 w-24 flex-none place-items-center rounded-full bg-[linear-gradient(145deg,#fff,rgba(255,255,255,.6))] shadow-[inset_0_1px_0_#fff,0_12px_24px_-12px_rgba(12,64,128,.5)]">
-          <motion.svg ref={arrow} width="64" height="64" viewBox="0 0 64 64" animate={{ rotate: pos ? rot : 0 }} transition={{ type: "spring", stiffness: 120, damping: 18 }}><path d="M32 4 L50 56 L32 44 L14 56 Z" fill="#0a7cff" stroke="#fff" strokeWidth="3" strokeLinejoin="round" /></motion.svg>
+        <div className="grid h-24 w-24 flex-none place-items-center rounded-full border border-white/45 bg-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,.6),0_12px_24px_-12px_rgba(0,30,90,.6)]">
+          <motion.svg ref={arrow} width="64" height="64" viewBox="0 0 64 64" animate={{ rotate: pos ? rot : 0 }} transition={{ type: "spring", stiffness: 120, damping: 18 }}><path d="M32 4 L50 56 L32 44 L14 56 Z" fill="#fff" stroke="#0a5fe0" strokeWidth="2.5" strokeLinejoin="round" /></motion.svg>
         </div>
         <div className="flex-1">
           <div className="tnum text-[44px] leading-tight font-black tracking-[-.04em]">{d == null ? "—" : d < 25 ? "도착!" : C.fmtD(d)}</div>
@@ -44,7 +44,7 @@ function GuideBody({ t }) {
           {pos && <div className="text-[12.5px] text-dim">{head == null ? `화살표는 지도 기준(위쪽이 북쪽)이에요 · 방위 ${Math.round(b)}°` : "휴대폰을 평평하게 들고 화살표 쪽으로 걸으세요"}</div>}
         </div>
       </Row>
-      <div ref={el} className="h-[40vh] overflow-hidden rounded-3xl border border-white/80" />
+      <div ref={el} className="h-[40vh] overflow-hidden rounded-3xl border border-white/50" />
       <div className="mt-3.5 flex flex-wrap gap-2"><Btn href={C.gmaps(t, "walking")}>🚶 구글 지도 도보</Btn><Btn kind="soft" href={C.gmaps(t, "transit")}>🚌 대중교통</Btn><Btn kind="soft" href={C.gmaps(t, "driving")}>🚕 차</Btn></div>
     </div>
   );
@@ -97,7 +97,7 @@ export function AlarmModal() {
   return (
     <AnimatePresence>
       {r && (
-        <motion.div className="fixed inset-0 z-[80] flex items-center justify-center bg-[rgba(6,30,80,.5)] p-6 backdrop-blur-xl" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div className="fixed inset-0 z-[80] flex items-center justify-center bg-[rgba(4,20,64,.35)] p-6 backdrop-blur-[6px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <motion.div className="glass glass-solid w-full max-w-[460px] rounded-[32px] px-[22px] py-[30px] text-center" initial={{ scale: 0.7, y: 40 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.85, opacity: 0 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
             <div className="relative mx-auto grid h-[104px] w-[104px] place-items-center">
               {[0, 0.5].map((d) => <motion.span key={d} className="absolute inset-0 rounded-full border-2 border-bad/50" animate={{ scale: [0.7, 1.7], opacity: [0.7, 0] }} transition={{ duration: 1.4, repeat: Infinity, delay: d }} />)}

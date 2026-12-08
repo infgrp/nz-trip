@@ -1,92 +1,96 @@
 @import "tailwindcss";
 
+/* 글자는 흰색, 카드는 배경이 비쳐 보이는 반투명 유리 */
 @theme {
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-  --color-ink: #0a2540;
-  --color-sub: #40607f;
-  --color-dim: #7390ab;
-  --color-acc: #0a7cff;
-  --color-ok: #12996a;
-  --color-warn: #9c5a00;
-  --color-bad: #e5334d;
-  --color-line: rgba(10, 60, 120, 0.09);
+  --color-ink: #ffffff;
+  --color-sub: rgba(255, 255, 255, 0.86);
+  --color-dim: rgba(255, 255, 255, 0.7);
+  --color-hi: #b4f0ff;
+  --color-acc: #0a5fe0;
+  --color-ok: #b8ffdf;
+  --color-warn: #ffe6a8;
+  --color-bad: #ff4d6a;
+  --color-line: rgba(255, 255, 255, 0.2);
 }
 
 :root {
-  --glass: rgba(255,255,255,.46); --tint: rgba(255,255,255,.58); --edge: rgba(255,255,255,.8);
-  --shadow: 0 24px 48px -20px rgba(12,64,128,.38), 0 4px 14px -6px rgba(12,64,128,.16);
-  --grad: linear-gradient(135deg, #0a6cf5 0%, #129fee 52%, #2fd0d6 100%);
   --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
   /* 하늘과 풍경 (낮) */
-  --s1: #4aa8ff; --s2: #8fd0ff; --s3: #d6f1ff; --s4: #f3fbff; --orb: #fffbe6; --orbglow: rgba(255,246,190,.75);
-  --m1: #b9dcf6; --m2: #8fc4ee; --m3: #6aaee6; --snow: #ffffff; --lake1: #74e0e4; --lake2: #2f9fe0;
+  --s1: #0f55d6; --s2: #1f7fee; --s3: #3fa9f5; --s4: #6fd0f2; --orb: #fff6c9; --orbglow: rgba(255,240,170,.6);
+  --m1: #7db8f2; --m2: #4d95ea; --m3: #2f76dc; --snow: #ffffff; --lake1: #35c9dc; --lake2: #0f62c4;
+  --b1: #39e6ff; --b2: #8f7dff; --b3: #ff9fd0; --b4: #5dffc4;
 }
-body[data-sky="dawn"] { --s1: #6f9df0; --s2: #b9c6f5; --s3: #ffd9cf; --s4: #fff1dc; --orb: #fff0c8; --orbglow: rgba(255,200,150,.7);
-  --m1: #c9cdf0; --m2: #9faee6; --m3: #7b90d8; --lake1: #a9d6ee; --lake2: #5c8fd8; }
-body[data-sky="dusk"] { --s1: #4d6fd0; --s2: #9a8fe0; --s3: #ffb3b0; --s4: #ffe0b8; --orb: #ffe2a8; --orbglow: rgba(255,170,120,.75);
-  --m1: #b3a6e0; --m2: #8a80d0; --m3: #655fbd; --lake1: #f2b6c0; --lake2: #6d74d0; --glass: rgba(255,255,255,.56); }
-body[data-sky="night"] { --s1: #07153a; --s2: #10296a; --s3: #244a9a; --s4: #3f6fc0; --orb: #f4f7ff; --orbglow: rgba(190,215,255,.5);
-  --m1: #2b4f9a; --m2: #1f3d80; --m3: #152c64; --snow: #cfe0ff; --lake1: #2a5cae; --lake2: #0f2a66;
-  --glass: rgba(240,247,255,.8); --tint: rgba(255,255,255,.7); --shadow: 0 24px 48px -20px rgba(0,8,30,.7), 0 4px 14px -6px rgba(0,8,30,.4); }
+body[data-sky="dawn"] { --s1: #2b47b8; --s2: #6a6fd8; --s3: #d98aa8; --s4: #f2a878; --orb: #ffe9b8; --orbglow: rgba(255,190,140,.65);
+  --m1: #8f8fe0; --m2: #6a6fd0; --m3: #4d55be; --lake1: #c98ab0; --lake2: #4a56c0; --b1: #ffb38a; --b2: #a08bff; --b3: #ff8fb8; --b4: #7fd6ff; }
+body[data-sky="dusk"] { --s1: #23308f; --s2: #5b48b0; --s3: #cf5f8c; --s4: #f08a5c; --orb: #ffd9a0; --orbglow: rgba(255,160,110,.7);
+  --m1: #7a66c8; --m2: #5b4bb0; --m3: #40359a; --lake1: #d9709a; --lake2: #3a3aa8; --b1: #ff8f6a; --b2: #b07dff; --b3: #ff6fa8; --b4: #ffd27a; }
+body[data-sky="night"] { --s1: #050f30; --s2: #0c2260; --s3: #1b3f90; --s4: #2f62b8; --orb: #f4f7ff; --orbglow: rgba(190,215,255,.5);
+  --m1: #23448f; --m2: #1a3478; --m3: #12265e; --snow: #cfe0ff; --lake1: #2456a8; --lake2: #0c2460; --b1: #3fb6ff; --b2: #7a5cff; --b3: #c86bff; --b4: #2ff0d0; }
 
 @layer base {
-* { -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; }
-body { font-family: var(--font-sans); color: var(--color-ink); font-size: 17px; line-height: 1.5; letter-spacing: -0.015em; -webkit-font-smoothing: antialiased; background: var(--s2); overflow-x: hidden; }
-button { cursor: pointer; }
-.tnum { font-variant-numeric: tabular-nums; }
-
-input, select, textarea { font: inherit; padding: 11px 14px; border-radius: 16px; border: 1px solid rgba(10,124,255,.22); background: rgba(255,255,255,.82); color: var(--color-ink); outline: none; transition: box-shadow .15s, border-color .15s; min-width: 0; }
-input:focus, select:focus { border-color: var(--color-acc); box-shadow: 0 0 0 4px rgba(10,124,255,.18); }
+  * { -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { font-family: var(--font-sans); color: var(--color-ink); font-size: 17px; line-height: 1.5; letter-spacing: -0.015em; -webkit-font-smoothing: antialiased; background: var(--s2); overflow-x: hidden; }
+  button { cursor: pointer; }
+  input, select, textarea { font: inherit; padding: 11px 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,.42); background: rgba(255,255,255,.16); color: #fff; outline: none; min-width: 0; color-scheme: dark;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); transition: box-shadow .15s, border-color .15s, background .15s; }
+  input::placeholder { color: rgba(255,255,255,.62); }
+  input:focus, select:focus { border-color: #fff; background: rgba(255,255,255,.24); box-shadow: 0 0 0 4px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.35); }
+  option { color: #0a2540; background: #fff; }
 }
 
 @layer components {
-/* 하늘: 뉴질랜드 시각에 따라 새벽·낮·노을·밤으로 바뀐다 */
-.sky { position: fixed; inset: 0; z-index: -3; transition: background 1.2s; background: linear-gradient(180deg, var(--s1) 0%, var(--s2) 40%, var(--s3) 72%, var(--s4) 100%); }
-.orb { position: fixed; z-index: -3; right: 9%; top: 12%; width: 92px; height: 92px; border-radius: 50%; background: var(--orb); box-shadow: 0 0 60px 30px var(--orbglow), 0 0 160px 90px var(--orbglow); }
-body[data-sky="dusk"] .orb, body[data-sky="dawn"] .orb { top: 44%; }
-body[data-sky="night"] .orb { width: 64px; height: 64px; top: 10%; box-shadow: 0 0 40px 12px var(--orbglow); }
-.stars { position: fixed; inset: 0; z-index: -3; opacity: 0; transition: opacity 1.2s; background:
-  radial-gradient(1.6px 1.6px at 12% 14%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 28% 32%, #fff, transparent 60%),
-  radial-gradient(1.8px 1.8px at 44% 9%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 58% 26%, #dfe9ff, transparent 60%),
-  radial-gradient(1.5px 1.5px at 71% 40%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 86% 30%, #fff, transparent 60%),
-  radial-gradient(1.4px 1.4px at 8% 46%, #dfe9ff, transparent 60%), radial-gradient(1.7px 1.7px at 36% 52%, #fff, transparent 60%),
-  radial-gradient(1.1px 1.1px at 52% 44%, #fff, transparent 60%), radial-gradient(1.5px 1.5px at 92% 54%, #fff, transparent 60%),
-  radial-gradient(1.2px 1.2px at 20% 60%, #fff, transparent 60%), radial-gradient(1.4px 1.4px at 66% 58%, #dfe9ff, transparent 60%); }
-body[data-sky="night"] .stars { opacity: .9; }
-.scene { position: fixed; left: 0; right: 0; bottom: 0; z-index: -2; width: 100%; height: 54vh; min-height: 330px; pointer-events: none; }
-.scene path, .scene rect { transition: fill 1.2s; }
-.haze { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(60% 34% at 18% 22%, rgba(255,255,255,.42), transparent 70%), radial-gradient(50% 28% at 82% 58%, rgba(255,255,255,.22), transparent 70%); }
-body[data-sky="night"] .haze { opacity: .18; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  /* 하늘: 뉴질랜드 시각에 따라 새벽·낮·노을·밤으로 바뀐다 */
+  .sky { position: fixed; inset: 0; z-index: -4; transition: background 1.2s; background: linear-gradient(180deg, var(--s1) 0%, var(--s2) 38%, var(--s3) 70%, var(--s4) 100%); }
+  .orb { position: fixed; z-index: -3; right: 9%; top: 12%; width: 96px; height: 96px; border-radius: 50%; background: var(--orb); box-shadow: 0 0 60px 30px var(--orbglow), 0 0 160px 90px var(--orbglow); }
+  body[data-sky="dusk"] .orb, body[data-sky="dawn"] .orb { top: 44%; }
+  body[data-sky="night"] .orb { width: 64px; height: 64px; top: 10%; box-shadow: 0 0 40px 12px var(--orbglow); }
+  /* 유리 뒤에서 떠다니는 색 구슬: 유리 너머로 색이 번져 보인다 */
+  .blob { position: fixed; z-index: -3; border-radius: 50%; filter: blur(34px); pointer-events: none; transition: background 1.2s; }
+  .stars { position: fixed; inset: 0; z-index: -3; opacity: 0; transition: opacity 1.2s; background:
+    radial-gradient(1.6px 1.6px at 12% 14%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 28% 32%, #fff, transparent 60%),
+    radial-gradient(1.8px 1.8px at 44% 9%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 58% 26%, #dfe9ff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 71% 40%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 86% 30%, #fff, transparent 60%),
+    radial-gradient(1.4px 1.4px at 8% 46%, #dfe9ff, transparent 60%), radial-gradient(1.7px 1.7px at 36% 52%, #fff, transparent 60%),
+    radial-gradient(1.1px 1.1px at 52% 44%, #fff, transparent 60%), radial-gradient(1.5px 1.5px at 92% 54%, #fff, transparent 60%),
+    radial-gradient(1.2px 1.2px at 20% 60%, #fff, transparent 60%), radial-gradient(1.4px 1.4px at 66% 58%, #dfe9ff, transparent 60%); }
+  body[data-sky="night"] .stars { opacity: .9; }
+  .scene { position: fixed; left: 0; right: 0; bottom: 0; z-index: -2; width: 100%; height: 58vh; min-height: 340px; pointer-events: none; }
+  .scene path, .scene rect { transition: fill 1.2s; }
 
-/* 글래스모피즘: 흐린 유리 + 밝은 테두리 + 비스듬한 반사광 */
-.glass { position: relative; background: var(--glass); -webkit-backdrop-filter: blur(26px) saturate(190%); backdrop-filter: blur(26px) saturate(190%);
-  border: 1px solid var(--edge); overflow: hidden;
-  box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.12); }
-.glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background:
-  radial-gradient(120% 70% at 0% 0%, rgba(255,255,255,.7) 0%, rgba(255,255,255,0) 46%), linear-gradient(330deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,0) 30%); }
-.glass > * { position: relative; }
-.glass-solid { --glass: rgba(246,251,255,.88); }
-.bg-grad { background: var(--grad); }
-.bg-tint { background: var(--tint); }
-.shadow-blue { box-shadow: 0 10px 20px -8px rgba(10,108,245,.7), inset 0 1px 0 rgba(255,255,255,.45); }
-.shadow-soft { box-shadow: inset 0 1px 0 #fff, 0 4px 12px -4px rgba(12,64,128,.22); }
+  /* ── 글래스모피즘 ──
+     바탕은 거의 투명한 흰색, 뒤 배경은 흐리게, 테두리는 밝은 선, 위쪽 모서리에 반사광 */
+  .glass { position: relative; overflow: hidden;
+    background: linear-gradient(135deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.07) 100%);
+    -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(.93); backdrop-filter: blur(16px) saturate(170%) brightness(.93);
+    border: 1px solid rgba(255,255,255,.36);
+    box-shadow: 0 22px 50px -24px rgba(0,22,80,.6), inset 0 1px 0 rgba(255,255,255,.6), inset 1px 0 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.08); }
+  .glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background:
+    linear-gradient(125deg, rgba(255,255,255,.3) 0%, rgba(255,255,255,0) 30%), radial-gradient(80% 50% at 100% 100%, rgba(255,255,255,.1), rgba(255,255,255,0) 70%); }
+  .glass > * { position: relative; }
+  /* 창(시트·알람): 글이 많으므로 조금 더 짙은 유리 */
+  .glass-solid { background: linear-gradient(160deg, rgba(40,105,215,.5) 0%, rgba(14,48,140,.62) 100%);
+    -webkit-backdrop-filter: blur(28px) saturate(170%); backdrop-filter: blur(28px) saturate(170%); border-color: rgba(255,255,255,.42); }
+  /* 유리 버튼 */
+  .gbtn { background: rgba(255,255,255,.17); border: 1px solid rgba(255,255,255,.42); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 18px -12px rgba(0,22,80,.7); }
+  .shadow-blue { box-shadow: 0 10px 22px -10px rgba(0,30,90,.7); }
 
-/* 맨 위 큰 카드: 설산과 호수 */
-.hero { color: #fff; border-color: rgba(255,255,255,.55); background: linear-gradient(180deg, #0f6ff0 0%, #2f9df7 46%, #86d6ff 100%); text-shadow: 0 1px 10px rgba(5,50,120,.25); }
-.hero::before { background: radial-gradient(90% 60% at 100% 0%, rgba(255,246,200,.6) 0%, rgba(255,255,255,0) 55%); }
-.hero-scene { position: absolute; left: 0; right: 0; bottom: 0; height: 132px; pointer-events: none; }
-/* 다음 교통: 탑승권 */
-.ticket { color: #fff; background: var(--grad); border-color: rgba(255,255,255,.5); }
-.ticket::before { background: radial-gradient(70% 60% at 100% 0%, rgba(255,255,255,.4) 0%, rgba(255,255,255,0) 60%), radial-gradient(60% 50% at 0% 100%, rgba(120,255,240,.35) 0%, rgba(255,255,255,0) 60%); }
-.notch { position: absolute; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.55); box-shadow: inset 0 2px 4px rgba(0,40,110,.25); }
-.night-card { background: linear-gradient(155deg, #0b1d52 0%, #1d3f8f 60%, #3a6fc0 100%); color: #eef5ff; border-color: rgba(190,215,255,.4); }
-.night-card::before { background: radial-gradient(1.6px 1.6px at 78% 22%, #fff, transparent 60%), radial-gradient(1.3px 1.3px at 62% 46%, #fff, transparent 60%), radial-gradient(1.8px 1.8px at 90% 60%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 46% 16%, #fff, transparent 60%), radial-gradient(1.4px 1.4px at 30% 78%, #dfe9ff, transparent 60%), radial-gradient(1.2px 1.2px at 12% 30%, #fff, transparent 60%); }
+  /* 맨 위 큰 카드: 유리 안에 설산과 호수가 비친다 */
+  .hero { background: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.05) 100%); border-color: rgba(255,255,255,.5); text-shadow: 0 1px 8px rgba(0,30,100,.3); }
+  .hero::before { background: radial-gradient(90% 60% at 100% 0%, rgba(255,244,190,.45) 0%, rgba(255,255,255,0) 55%), linear-gradient(125deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 30%); }
+  .hero-scene { position: absolute; left: 0; right: 0; bottom: 0; height: 132px; pointer-events: none; opacity: .8; }
+  /* 다음 교통: 푸른빛이 도는 유리 탑승권 */
+  .ticket { background: linear-gradient(135deg, rgba(110,225,255,.34) 0%, rgba(255,255,255,.1) 55%, rgba(150,130,255,.2) 100%); border-color: rgba(255,255,255,.62);
+    box-shadow: 0 0 0 1px rgba(170,240,255,.22), 0 0 44px -8px rgba(90,215,255,.55), 0 26px 60px -26px rgba(0,22,90,.75), inset 0 1px 0 rgba(255,255,255,.7); }
+  .notch { position: absolute; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.4); border: 1px solid rgba(255,255,255,.55); }
+  .night-card { background: linear-gradient(155deg, rgba(6,16,64,.62) 0%, rgba(40,84,180,.36) 100%); border-color: rgba(190,215,255,.45); }
+  .night-card::before { background: radial-gradient(1.6px 1.6px at 78% 22%, #fff, transparent 60%), radial-gradient(1.3px 1.3px at 62% 46%, #fff, transparent 60%), radial-gradient(1.8px 1.8px at 90% 60%, #fff, transparent 60%), radial-gradient(1.2px 1.2px at 46% 16%, #fff, transparent 60%), radial-gradient(1.4px 1.4px at 30% 78%, #dfe9ff, transparent 60%), radial-gradient(1.2px 1.2px at 12% 30%, #fff, transparent 60%); }
 
-.noscroll { scrollbar-width: none; } .noscroll::-webkit-scrollbar { display: none; }
-
-/* 지도 */
-.leaflet-container { font-family: inherit; background: #d8efff; }
-.me-dot { width: 18px; height: 18px; border-radius: 50%; background: #0a7cff; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(10,124,255,.25); }
-.pin { font-size: 26px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+  .noscroll { scrollbar-width: none; } .noscroll::-webkit-scrollbar { display: none; }
+  /* 지도 */
+  .leaflet-container { font-family: inherit; background: #d8efff; color: #0a2540; }
+  .me-dot { width: 18px; height: 18px; border-radius: 50%; background: #0a7cff; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(10,124,255,.25); }
+  .pin { font-size: 26px; line-height: 1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
 }

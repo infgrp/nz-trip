@@ -5,7 +5,7 @@ import { PLACES } from "../data.js";
 import * as C from "../lib/core.js";
 import { Btn, Card, cx, H3, Pill, Row } from "./ui.jsx";
 
-const ST = { ok: "bg-white text-[#0d7a54]", warn: "bg-[#fff6df] text-warn", bad: "bg-[#fff0f2] text-[#c21f38]", here: "bg-[#eaf5ff] text-[#0759b8]", past: "bg-white/75 text-sub" };
+const ST = { ok: "bg-white text-[#0d7a54]", warn: "bg-[#fff6df] text-[#9c5a00]", bad: "bg-[#fff0f2] text-[#c21f38]", here: "bg-[#eaf5ff] text-[#0759b8]", past: "bg-white/25 text-white" };
 const Cell = ({ label, big, sub, small }) => (
   <div className="rounded-[18px] border border-white/30 bg-white/[.17] px-3.5 py-2.5">
     <span className="block text-[12.5px] text-white/85">{label}</span>
@@ -62,16 +62,16 @@ export function Timeline({ day, t }) {
         const tp = e.wait ? C.placeTarget(e.wait.place) : null, np = e.nav ? C.placeTarget(e.nav.to) : e.place ? C.placeTarget(e.place) : null;
         const edited = C.over()[e.id], ref = C.refOf(e), hasBook = !!C.bookOf(e), isOpen = open.has(e.id);
         return (
-          <li key={e.id} onClick={() => flip(e.id)} className={cx("relative cursor-pointer rounded-2xl py-[11px] pr-1.5 pl-[84px]", done && "opacity-50", isNow && "bg-[linear-gradient(90deg,rgba(10,124,255,.13),rgba(10,124,255,.02))]")}>
-            <span className={cx("absolute left-[65px] w-0.5 bg-acc/20", i === 0 ? "top-[22px]" : "top-0", i === evs.length - 1 ? "h-[22px]" : "bottom-0")} />
-            <span className={cx("absolute top-[17px] left-[59px] h-3.5 w-3.5 rounded-full border-[3px]", isNow ? "border-acc bg-acc shadow-[0_0_0_5px_rgba(10,124,255,.2)]" : done ? "border-[#7fbfff] bg-[#7fbfff]" : "border-[#7fbfff] bg-white")} />
-            {isNow && <motion.span className="absolute top-[17px] left-[59px] h-3.5 w-3.5 rounded-full bg-acc" animate={{ scale: [1, 2.4], opacity: [0.5, 0] }} transition={{ duration: 1.6, repeat: Infinity }} />}
-            <span className={cx("tnum absolute top-[11px] left-1 w-[50px] text-right text-[16px] font-extrabold", isNow ? "text-acc" : "text-sub")}>{C.hm(T, off)}{off !== 13 && <span className="block text-[11.5px] font-semibold text-dim">{off === 9 ? "한국" : "브리즈번"}</span>}</span>
+          <li key={e.id} onClick={() => flip(e.id)} className={cx("relative cursor-pointer rounded-2xl py-[11px] pr-1.5 pl-[84px]", done && "opacity-50", isNow && "bg-[linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,.03))]")}>
+            <span className={cx("absolute left-[65px] w-0.5 bg-white/35", i === 0 ? "top-[22px]" : "top-0", i === evs.length - 1 ? "h-[22px]" : "bottom-0")} />
+            <span className={cx("absolute top-[17px] left-[59px] h-3.5 w-3.5 rounded-full border-[3px]", isNow ? "border-white bg-white shadow-[0_0_0_5px_rgba(255,255,255,.28)]" : done ? "border-white/60 bg-white/60" : "border-white/80 bg-white/15")} />
+            {isNow && <motion.span className="absolute top-[17px] left-[59px] h-3.5 w-3.5 rounded-full bg-white" animate={{ scale: [1, 2.4], opacity: [0.5, 0] }} transition={{ duration: 1.6, repeat: Infinity }} />}
+            <span className={cx("tnum absolute top-[11px] left-1 w-[50px] text-right text-[16px] font-extrabold", isNow ? "text-hi" : "text-sub")}>{C.hm(T, off)}{off !== 13 && <span className="block text-[11.5px] font-semibold text-dim">{off === 9 ? "한국" : "브리즈번"}</span>}</span>
             <div>
               <span className="mr-1">{C.KIND[e.kind] || "•"}</span><span className="font-bold">{e.title}</span>
               {e.end && <span className="text-[14px] text-sub"> → {C.hm(Date.parse(e.end), C.offOf(e.end))} 도착</span>}
               {edited ? <Pill kind="warn" className="ml-1.5">시간 바꿈</Pill> : e.editable ? <Pill className="ml-1.5">시간 확인 필요</Pill> : null}
-              {(ref || hasBook) && <div><button onClick={(ev) => { ev.stopPropagation(); C.openSheet({ type: "event", id: e.id }); }} className="mt-1.5 inline-flex rounded-full bg-[rgba(110,80,230,.1)] px-[11px] py-1 text-left text-[13.5px] font-bold text-[#5b3fd6]">🔖 {ref || "예약 정보 보기"}</button></div>}
+              {(ref || hasBook) && <div><button onClick={(ev) => { ev.stopPropagation(); C.openSheet({ type: "event", id: e.id }); }} className="mt-1.5 inline-flex rounded-full border border-white/30 bg-white/[.16] px-[11px] py-1 text-left text-[13.5px] font-bold text-white">🔖 {ref || "예약 정보 보기"}</button></div>}
               <AnimatePresence initial={false}>
                 {isOpen && (
                   <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} className="overflow-hidden text-[15px] text-sub">
@@ -104,16 +104,16 @@ export function PackCard({ day, title }) {
   return (
     <Card>
       <Row><H3 className="!mb-0">{title || "🎒 챙길 것"}</H3><span className="flex-1" /><Pill kind={full ? "ok" : "acc"}>{full ? "🎉 " : ""}{n}/{items.length}</Pill></Row>
-      <div className="my-2.5 h-2.5 overflow-hidden rounded-full bg-white/60 shadow-[inset_0_1px_2px_rgba(12,64,128,.14)]">
-        <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#2fd0d6,#0a6cf5)]" initial={false} animate={{ width: `${items.length ? (100 * n) / items.length : 0}%` }} transition={{ type: "spring", stiffness: 160, damping: 22 }} />
+      <div className="my-2.5 h-2.5 overflow-hidden rounded-full border border-white/25 bg-white/15">
+        <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#9fefff,#fff)] shadow-[0_0_14px_rgba(160,240,255,.9)]" initial={false} animate={{ width: `${items.length ? (100 * n) / items.length : 0}%` }} transition={{ type: "spring", stiffness: 160, damping: 22 }} />
       </div>
       <ul>
         {items.map((x, i) => {
           const c = on.has(i);
           return (
             <motion.li layout="position" key={x + i} onClick={() => C.togglePack(day.key, i)} whileTap={{ scale: 0.985 }} className="flex cursor-pointer items-center gap-3 border-b border-line px-0.5 py-[11px] select-none last:border-b-0">
-              <motion.span animate={{ scale: c ? [1, 1.25, 1] : 1 }} transition={{ duration: 0.28 }} className={cx("grid h-7 w-7 flex-none place-items-center rounded-full border-2", c ? "bg-grad border-transparent shadow-[0_6px_12px_-6px_rgba(10,108,245,.8)]" : "border-acc/45 bg-white/75")}>
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={false} animate={{ pathLength: c ? 1 : 0, opacity: c ? 1 : 0 }} transition={{ duration: 0.22 }} /></svg>
+              <motion.span animate={{ scale: c ? [1, 1.25, 1] : 1 }} transition={{ duration: 0.28 }} className={cx("grid h-7 w-7 flex-none place-items-center rounded-full border-2", c ? "border-white bg-white shadow-[0_0_14px_rgba(255,255,255,.6)]" : "border-white/65 bg-white/10")}>
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="#0a5fe0" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={false} animate={{ pathLength: c ? 1 : 0, opacity: c ? 1 : 0 }} transition={{ duration: 0.22 }} /></svg>
               </motion.span>
               <span className={cx("flex-1 transition-colors", c && "text-dim line-through")}>{x}</span>
               {i >= base && <Btn sm kind="soft" className="!px-2.5 !py-0.5" aria-label="지우기" onClick={(ev) => { ev.stopPropagation(); C.delPack(day, i - base); }}>✕</Btn>}
@@ -131,9 +131,9 @@ export function PlaceRow({ x }) {
   const T = { n: x.n, lat: x.lat, lon: x.lon, memo: x.memo, sub: x.sub, q: x.q || null };
   return (
     <div className="flex items-center gap-3 border-b border-line px-0.5 py-[13px] last:border-b-0">
-      <div className="grid h-12 w-12 flex-none place-items-center rounded-2xl bg-[linear-gradient(145deg,#fff,rgba(255,255,255,.55))] text-[23px] shadow-[0_6px_12px_-8px_rgba(12,64,128,.4),inset_0_1px_0_#fff]">{x.em}</div>
+      <div className="grid h-12 w-12 flex-none place-items-center rounded-2xl border border-white/35 bg-white/20 text-[23px] shadow-[inset_0_1px_0_rgba(255,255,255,.5)]">{x.em}</div>
       <div className="min-w-0 flex-1"><div className="font-extrabold tracking-tight">{x.n}</div><div className="text-[14px] text-sub">{x.sub || ""}{x.memo ? " · " + x.memo : ""}</div></div>
-      <div className="text-right">{C.S.pos && <div className="text-[15px] font-extrabold whitespace-nowrap text-acc">{C.distTxt(x).split(" · ")[0]}</div>}<Btn sm kind="soft" className="mt-1" onClick={() => C.openGuide(T)}>안내</Btn></div>
+      <div className="text-right">{C.S.pos && <div className="text-[15px] font-extrabold whitespace-nowrap text-hi">{C.distTxt(x).split(" · ")[0]}</div>}<Btn sm kind="soft" className="mt-1" onClick={() => C.openGuide(T)}>안내</Btn></div>
     </div>
   );
 }

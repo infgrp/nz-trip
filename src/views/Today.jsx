@@ -61,11 +61,11 @@ export default function Today() {
       {sp && <Card pad="px-4 py-3"><Row><span>📍 가상 위치: <b>{(PLACES[sp.k] || {}).ko || ""}</b><span className="block text-[12.5px] text-dim">실제 위치가 아니에요. 여행 중에는 꼭 끄세요.</span></span><span className="flex-1" /><Btn sm kind="soft" onClick={() => C.setSimPos("")}>실제 위치</Btn></Row></Card>}
       {state === "pre" && <>
         <Card className="hero" pad="px-[22px] pt-[22px] pb-[124px]"><HeroScene />
-          <Pill kind="white" className="[text-shadow:none]">2027. 2. 13(토) – 2. 21(일)</Pill>
+          <Pill kind="white">2027. 2. 13(토) – 2. 21(일)</Pill>
           <Row className="mt-3 !items-end"><div className="tnum text-[76px] leading-none font-black tracking-[-.05em]">D-<CountUp to={Math.ceil((C.TRIP[0].start - t) / C.DAY)} /></div><div className="pb-2 font-bold text-white/90">출발까지</div></Row>
           <div className="mt-2 text-[14.5px] font-bold">퀸스타운 4박 · 테카포 2박 · 크라이스트처치 1박</div>
           <p className="mt-1.5 text-[14.5px] text-white/90">여행 중에는 이 화면이 그날 일정, 다음 교통, 챙길 것, 가까운 맛집을 자동으로 보여 줘요.</p>
-          <div className="mt-3.5 flex flex-wrap gap-2 [text-shadow:none]"><Btn sm kind="white" onClick={() => C.show("plan")}>일정 미리 보기</Btn><Btn sm kind="ghost" onClick={() => C.show("move")}>교통·알람 설정</Btn></div>
+          <div className="mt-3.5 flex flex-wrap gap-2"><Btn sm kind="white" onClick={() => C.show("plan")}>일정 미리 보기</Btn><Btn sm kind="ghost" onClick={() => C.show("move")}>교통·알람 설정</Btn></div>
         </Card>
         <PackCard day={DAYS[0]} title="✅ 출발 전 체크리스트" />
         <NextCard t={t} />
@@ -73,7 +73,7 @@ export default function Today() {
       {state === "after" && <Card><h2 className="text-[23px] font-extrabold">🎉 다녀왔어요!</h2><p className="text-sub">환갑 여행을 무사히 마쳤어요. 일정과 체크리스트는 그대로 남아 있어요.</p></Card>}
       {state === "trip" && <>
         <Card className="hero" pad="px-[22px] pt-[22px] pb-[124px]"><HeroScene />
-          <Row><Pill kind="white" className="[text-shadow:none]">{day.label}</Pill><span className="text-[14.5px] font-bold text-white/90">{C.md(day.start + 6 * C.HOUR, day.off)} · {R.n || ""}</span></Row>
+          <Row><Pill kind="white">{day.label}</Pill><span className="text-[14.5px] font-bold text-white/90">{C.md(day.start + 6 * C.HOUR, day.off)} · {R.n || ""}</span></Row>
           <h2 className="mt-2.5 text-[27px] leading-tight font-extrabold tracking-tight">{day.title}</h2>
           {day.stay && <div className="text-[14.5px] text-white/90">🏨 오늘 밤: {day.stay}</div>}
           <Weather day={day} />

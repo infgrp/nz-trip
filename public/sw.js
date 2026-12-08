@@ -1,5 +1,5 @@
 // 오프라인 캐시: 앱 파일은 먼저 네트워크(새 버전), 안 되면 캐시. 지도 타일은 캐시 우선.
-const V = "nzt-v9", APP = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"];
+const V = "nzt-v10", APP = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", (e) => {
   // index.html 이 가리키는 빌드 파일(이름에 해시가 붙는다)도 함께 받아 둔다
   e.waitUntil(caches.open(V).then(async (c) => {

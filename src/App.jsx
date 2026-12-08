@@ -46,7 +46,7 @@ export default function App() {
         <motion.div initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={spring} className="glass mx-auto flex max-w-[692px] items-center gap-2.5 rounded-full py-2 pr-2.5 pl-2">
           <img src="icon-192.png" alt="" className="h-[38px] w-[38px] flex-none rounded-[13px] shadow-[0_4px_10px_-2px_rgba(12,64,128,.35)]" />
           <div className="min-w-0 flex-1 leading-tight"><h1 className="truncate text-[16.5px] font-extrabold">뉴질랜드 환갑여행</h1><div className="tnum text-[12.5px] font-semibold whitespace-nowrap text-sub">뉴질랜드 {C.hm(t, 13)} · 한국 {C.hm(t, 9)}</div></div>
-          <motion.button whileTap={{ scale: 0.92 }} onClick={C.startGPS} className={cx("rounded-full px-3 py-2 text-[12.5px] font-bold whitespace-nowrap", gps.on ? "bg-tint text-ok" : "bg-grad text-white shadow-[0_6px_14px_-4px_rgba(10,108,245,.6)]")}>📍 {gps.t}</motion.button>
+          <motion.button whileTap={{ scale: 0.92 }} onClick={C.startGPS} className={cx("rounded-full px-3 py-2 text-[12.5px] font-bold whitespace-nowrap", gps.on ? "border border-white/35 bg-white/20 text-[#d2ffec]" : "bg-white text-[#0a5fe0] shadow-[0_8px_18px_-8px_rgba(0,30,90,.7)]")}>📍 {gps.t}</motion.button>
         </motion.div>
       </header>
 
@@ -54,14 +54,14 @@ export default function App() {
         <AnimatePresence mode="wait" initial={false}><View key={C.S.view} /></AnimatePresence>
       </main>
 
-      <motion.nav initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...spring, delay: 0.1 }} style={{ "--glass": "rgba(255,255,255,.62)" }}
+      <motion.nav initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...spring, delay: 0.1 }}
         className="glass fixed inset-x-3 bottom-[calc(var(--safe-b)+12px)] z-30 mx-auto grid max-w-[520px] grid-cols-5 gap-0.5 rounded-full p-1.5">
         <LayoutGroup id="tabs">
           {TABS.map(([k, n, ic]) => {
             const on = C.S.view === k;
             return (
-              <motion.button key={k} whileTap={{ scale: 0.9 }} onClick={() => C.show(k)} className={cx("relative flex flex-col items-center gap-0.5 rounded-full pt-2 pb-1.5 text-[11.5px] font-bold transition-colors", on ? "text-white" : "text-sub")}>
-                {on && <motion.span layoutId="tab-pill" transition={spring} className="bg-grad shadow-blue absolute inset-0 rounded-full" />}
+              <motion.button key={k} whileTap={{ scale: 0.9 }} onClick={() => C.show(k)} className={cx("relative flex flex-col items-center gap-0.5 rounded-full pt-2 pb-1.5 text-[11.5px] font-bold transition-colors", on ? "text-[#0a5fe0]" : "text-white/85")}>
+                {on && <motion.span layoutId="tab-pill" transition={spring} className="absolute inset-0 rounded-full bg-white shadow-[0_10px_22px_-10px_rgba(0,30,90,.7),inset_0_1px_0_#fff]" />}
                 <motion.span className="relative" animate={{ y: on ? -1 : 0, scale: on ? 1.08 : 1 }}>{ic}</motion.span><span className="relative">{n}</span>
                 {k === "move" && urgent && <motion.span animate={{ scale: [1, 1.35, 1] }} transition={{ duration: 1, repeat: Infinity }} className="absolute top-1 right-[24%] h-2.5 w-2.5 rounded-full border-2 border-white bg-bad" />}
               </motion.button>

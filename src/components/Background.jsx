@@ -1,12 +1,20 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 
 // 하늘 · 해(달) · 별 · 설산과 호수. 화면을 내리면 풍경이 천천히 따라 움직인다.
+// 유리 뒤에서 천천히 떠다니는 색 구슬
+const BLOBS = [
+  { s: { left: "-12%", top: "16%", width: 260, height: 260, opacity: 0.6 }, x: [0, 60, 0], y: [0, 40, 0], d: 17 },
+  { s: { right: "-14%", top: "38%", width: 300, height: 300, opacity: 0.55 }, x: [0, -70, 0], y: [0, -50, 0], d: 21 },
+  { s: { left: "18%", top: "62%", width: 220, height: 220, opacity: 0.42 }, x: [0, 50, 0], y: [0, -60, 0], d: 24 },
+  { s: { right: "8%", top: "78%", width: 200, height: 200, opacity: 0.4 }, x: [0, -40, 0], y: [0, 30, 0], d: 19 },
+];
 export default function Background() {
   const { scrollY } = useScroll();
   const y1 = useTransform(scrollY, [0, 1600], [0, 46]), y2 = useTransform(scrollY, [0, 1600], [0, -70]);
   return (
     <>
       <div className="sky" /><div className="stars" />
+      {BLOBS.map((b, i) => <motion.div key={i} className="blob" style={{ ...b.s, background: `var(--b${i + 1})` }} animate={{ x: b.x, y: b.y, scale: [1, 1.18, 1] }} transition={{ duration: b.d, repeat: Infinity, ease: "easeInOut" }} />)}
       <motion.div className="orb" style={{ y: y2 }} animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }} />
       <motion.svg className="scene" style={{ y: y1 }} viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <defs><linearGradient id="lk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: "var(--lake1)" }} /><stop offset="1" style={{ stopColor: "var(--lake2)" }} /></linearGradient></defs>
@@ -19,7 +27,6 @@ export default function Background() {
         <path d="M0 419 H1200" stroke="#fff" strokeWidth="3" opacity=".6" />
         <path d="M120 468 H330 M520 500 H760 M860 458 H1040 M260 540 H420" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".35" />
       </motion.svg>
-      <div className="haze" />
     </>
   );
 }

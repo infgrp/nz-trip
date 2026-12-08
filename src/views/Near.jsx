@@ -20,7 +20,7 @@ function NearMap({ list, region }) {
     return () => map.remove();
   }, [key, region]);
   useEffect(() => { const m = M.current; if (!m.map || !pos) return; if (!m.me) m.me = L.marker([pos.lat, pos.lon], { icon: meIcon() }).addTo(m.map); else m.me.setLatLng([pos.lat, pos.lon]); }, [pos && pos.lat, pos && pos.lon, key, region]);
-  return <div ref={el} className="mt-2.5 h-[280px] overflow-hidden rounded-[22px] border border-white/80 shadow-[0_12px_24px_-16px_rgba(12,64,128,.5)]" />;
+  return <div ref={el} className="mt-2.5 h-[280px] overflow-hidden rounded-[22px] border border-white/50 shadow-[0_12px_24px_-16px_rgba(0,30,90,.6)]" />;
 }
 
 export default function Near() {
@@ -39,7 +39,7 @@ export default function Near() {
         <NearMap list={list} region={r} />
       </Card>
       <Card>
-        {list.length ? list.map((x) => <div key={x.n + x.cat}><PlaceRow x={x} />{x.tel && <a className="mb-2 flex items-center gap-3 rounded-[22px] bg-white/70 px-4 py-3.5 text-ink no-underline shadow-[inset_0_1px_0_#fff,0_8px_16px_-12px_rgba(12,64,128,.5)]" href={`tel:${x.tel}`}><span className="text-[22px]">📞</span><span>{x.n} 전화</span></a>}</div>)
+        {list.length ? list.map((x) => <div key={x.n + x.cat}><PlaceRow x={x} />{x.tel && <a className="mb-2 flex items-center gap-3 rounded-[22px] border border-white/30 bg-white/15 px-4 py-3.5 text-white no-underline" href={`tel:${x.tel}`}><span className="text-[22px]">📞</span><span>{x.n} 전화</span></a>}</div>)
           : <div className="p-4 text-center text-sub">이 지역에는 해당 장소가 없어요.</div>}
       </Card>
     </View>
