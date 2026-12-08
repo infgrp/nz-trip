@@ -277,7 +277,7 @@ function timeline(day, t = now()) {
       <span class="tm">${hm(T, off)}${off !== 13 ? `<div class="tiny">${off === 9 ? "한국" : "브리즈번"}</div>` : ""}</span>
       <div><span class="ic">${KIND[e.kind] || "•"}</span><span class="ti">${esc(e.title)}</span>${e.end ? `<span class="muted small"> → ${hm(Date.parse(e.end), offOf(e.end))} 도착</span>` : ""}
       ${edited ? ` <span class="pill warn">시간 바꿈</span>` : ""}${e.editable && !edited ? ` <span class="pill">시간 확인 필요</span>` : ""}
-      ${refOf(e) ? `<div class="ref" data-big="${esc(refOf(e))}">${esc(refOf(e))}</div>` : ""}
+      ${refOf(e) ? `<div class="ref" data-bigev="${e.id}" style="cursor:pointer">🔖 ${esc(refOf(e))}</div>` : ""}
       <div class="more">${e.info ? `<div>${esc(e.info)}</div>` : ""}${e.wait ? `<div style="margin-top:6px">📍 <b>${esc(PLACES[e.wait.place]?.ko || "")}</b> · ${e.wait.lead}분 전까지<br>${esc(e.wait.note)}</div>` : ""}
         <div class="btns">${tp ? `<button class="btn sm" data-go="${tgt(tp)}">🧭 ${e.kind === "flight" ? "공항" : "대기 장소"} 안내</button>` : ""}${np && (!tp || np.n !== tp.n) ? `<button class="btn sm soft" data-go="${tgt(np)}">🧭 ${esc(np.n.replace(/ \(.*/, ""))}</button>` : ""}
         ${e.link ? `<a class="btn sm soft" href="${e.link}" target="_blank" rel="noopener">투어 안내</a>` : ""}${e.editable || e.wait ? `<button class="btn sm soft" data-edit="${e.id}">시간 바꾸기</button>` : ""}${edited ? `<button class="btn sm soft" data-reset="${e.id}">원래대로</button>` : ""}</div></div></div></li>`;
@@ -294,7 +294,7 @@ document.addEventListener("click", (ev) => {
   const rs = ev.target.closest("[data-reset]");
   if (rs) { ev.stopPropagation(); const o = over(); delete o[rs.dataset.reset]; LS.set("over", o); render(); return; }
   const li = ev.target.closest("[data-ev]");
-  if (li && !ev.target.closest("a,button,[data-big]")) { const id = li.dataset.ev; OPEN.has(id) ? OPEN.delete(id) : OPEN.add(id); li.classList.toggle("open"); }
+  if (li && !ev.target.closest("a,button,[data-big],[data-bigev]")) { const id = li.dataset.ev; OPEN.has(id) ? OPEN.delete(id) : OPEN.add(id); li.classList.toggle("open"); }
 });
 
 function nextCard(t = now()) {
@@ -313,7 +313,7 @@ function nextCard(t = now()) {
     </div>
     <div class="status ${p.st.c}"><span style="font-size:24px">${p.st.i}</span><span>${esc(p.st.x)}</span></div>
     <div class="small muted" style="margin-top:10px">${esc(e.wait.note)}</div>
-    <div class="btns">${tp ? `<button class="btn" data-go="${tgt(tp)}">🧭 길 안내</button>` : ""}${refOf(e) ? `<span class="pill" style="padding:9px 12px;cursor:pointer" data-big="${esc(refOf(e))}">🔖 ${esc(refOf(e))}</span>` : ""}</div></div>`;
+    <div class="btns">${tp ? `<button class="btn" data-go="${tgt(tp)}">🧭 길 안내</button>` : ""}${refOf(e) ? `<span class="pill" style="padding:9px 12px;cursor:pointer" data-bigev="${e.id}">🔖 ${esc(refOf(e))}</span>` : ""}</div></div>`;
 }
 
 function tomorrowCard(nxt) {   // 저녁에 미리 보는 내일 첫 교통
@@ -357,6 +357,18 @@ document.addEventListener("click", (ev) => {
   const txt = g.dataset.big, num = (/예약번호 (.+)$/.exec(txt) || [])[1];
   showBig(`<div style="padding:20px 6px 30px;text-align:center">${num ? `<div class="muted">Booking reference</div><div style="font-size:46px;font-weight:850;letter-spacing:.06em;margin:14px 0;word-break:break-all">${esc(num)}</div>` : ""}<div style="font-size:${num ? 16 : 28}px;font-weight:700;line-height:1.35">${esc(num ? txt.replace(/ ?·? ?예약번호 .+$/, "") : txt)}</div><div class="tiny" style="margin-top:18px">직원에게 이 화면을 보여 주세요</div></div>`);
 });
+function bigEvent(id) {   // 직원에게 보여 줄 화면: 예약번호(없으면 바로 적기) + 무엇을·언제
+  const e = TRIP.flatMap((d) => d.events).find((x) => x.id === id); if (!e) return;
+  const r = BOOK.find((x) => x.ev.includes(id)), num = r && book()[r.k], off = evOff(e);
+  showBig(`<div style="padding:16px 6px 26px;text-align:center">
+    ${num ? `<div class="muted">Booking reference</div><div style="font-size:46px;font-weight:850;letter-spacing:.06em;margin:10px 0 16px;word-break:break-all">${esc(num)}</div>` : ""}
+    <div style="font-size:${num ? 19 : 24}px;font-weight:800;line-height:1.35">${esc(e.title)}</div>
+    <div style="font-size:${num ? 17 : 21}px;font-weight:700;margin-top:6px">${md(evT(e), off)} ${hm(evT(e), off)}</div>
+    ${num ? `<div class="tiny" style="margin-top:18px">직원에게 이 화면을 보여 주세요</div>` : r ? `<div style="margin-top:22px;text-align:left"><b>예약번호가 아직 없어요</b><div class="small muted" style="margin:4px 0 10px">확인 메일이나 확인서에 있는 번호를 여기에 적어 두면, 다음부터 이 화면에 크게 나와요. 이 휴대폰에만 저장돼요.</div>
+      <div class="row"><input id="bigNum" placeholder="예약번호" autocapitalize="characters" autocomplete="off" style="flex:1;min-width:0;font-weight:750;letter-spacing:.04em"><button class="btn sm" id="bigSave">저장</button></div></div>` : `<div class="small muted" style="margin-top:16px">${esc(e.ref || "")}</div>`}</div>`);
+  if ($("bigSave")) $("bigSave").onclick = () => { const v = $("bigNum").value.trim(); if (!v) { toast("번호를 적어 주세요"); return; } const b = book(); b[r.k] = v; LS.set("book", b); render(); bigEvent(id); };
+}
+document.addEventListener("click", (ev) => { const g = ev.target.closest("[data-bigev]"); if (g) bigEvent(g.dataset.bigev); });
 document.addEventListener("change", (ev) => {
   const i = ev.target.closest("[data-book]"); if (!i) return;
   const b = book(), v = i.value.trim(); v ? (b[i.dataset.book] = v) : delete b[i.dataset.book]; LS.set("book", b); toast(v ? "저장했어요 (이 휴대폰에만)" : "지웠어요");
@@ -457,7 +469,7 @@ function vMove() {
       <div style="font-weight:800">${hm(p.dep, off)} ${esc(e.title)}</div>
       <div class="small muted">📍 ${esc(p.P ? p.P.ko : "")} · ${hm(p.at, off)}까지 도착 · ${hm(p.leave, off)} 출발</div>
       <div class="small" style="margin-top:3px"><span class="pill ${p.st.c === "bad" ? "bad" : p.st.c === "warn" ? "warn" : p.st.c === "here" ? "acc" : p.st.c === "ok" ? "ok" : ""}">${esc(p.st.x)}</span></div>
-      <div class="btns" style="margin-top:8px"><button class="btn sm soft" data-go="${tgt(placeTarget(e.wait.place))}">🧭 안내</button><button class="btn sm soft" data-edit="${e.id}">시간 바꾸기</button>${/예약번호/.test(refOf(e)) ? `<button class="btn sm soft" data-big="${esc(refOf(e))}">🔖 ${esc(refOf(e).replace(/^.*예약번호 /, ""))}</button>` : ""}</div></div>
+      <div class="btns" style="margin-top:8px"><button class="btn sm soft" data-go="${tgt(placeTarget(e.wait.place))}">🧭 안내</button><button class="btn sm soft" data-edit="${e.id}">시간 바꾸기</button>${/예약번호/.test(refOf(e)) ? `<button class="btn sm soft" data-bigev="${e.id}">🔖 ${esc(refOf(e).replace(/^.*예약번호 /, ""))}</button>` : ""}</div></div>
       <div class="switch ${offOn ? "on" : ""}" data-alarm="${e.id}" title="알람"></div></div>`;
   }
   h += `</div>`;
