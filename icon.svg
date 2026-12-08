@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fbaff"/><stop offset=".6" stop-color="#a9dcff"/><stop offset="1" stop-color="#e6f7ff"/></linearGradient><linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#36c6d6"/><stop offset="1" stop-color="#1b8fc9"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#s)"/><circle cx="380" cy="130" r="46" fill="#fff6c8"/>
+<path d="M40 352 L170 182 L232 262 L300 160 L472 352 Z" fill="#ffffff" opacity=".95"/><path d="M170 182 L200 222 L184 232 L170 214 L152 236 Z M300 160 L338 212 L318 222 L300 200 L280 226 Z" fill="#cfe8ff"/>
+<rect x="0" y="340" width="512" height="172" fill="url(#l)"/><path d="M0 340 H512" stroke="#fff" stroke-width="6" opacity=".6"/>
+<text x="256" y="455" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="92" fill="#fff">NZ</text></svg>
