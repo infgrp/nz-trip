@@ -9,14 +9,16 @@ import Plan from "./views/Plan.jsx";
 import Move from "./views/Move.jsx";
 import Near from "./views/Near.jsx";
 import Info from "./views/Info.jsx";
+import Story from "./views/Story.jsx";
 
-const VIEWS = { today: Today, plan: Plan, move: Move, near: Near, info: Info };
+const VIEWS = { today: Today, plan: Plan, move: Move, near: Near, story: Story, info: Info };
 const I = (d) => <svg viewBox="0 0 24 24" className="h-6 w-6 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]">{d}</svg>;
 const TABS = [
   ["today", "오늘", I(<><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></>)],
   ["plan", "일정", I(<><rect x="3.5" y="5" width="17" height="15.5" rx="3.5" /><path d="M3.5 10h17M8 3v4M16 3v4M8 14.5h3M8 17.5h6" /></>)],
   ["move", "교통", I(<><rect x="4.5" y="3.5" width="15" height="14" rx="3.5" /><path d="M4.5 11.5h15M8 20.5l1-3M16 20.5l-1-3M8.5 14.6h.01M15.5 14.6h.01M9 7.5h6" /></>)],
   ["near", "주변", I(<><path d="M12 21.5s7-6.2 7-11.5a7 7 0 1 0-14 0c0 5.3 7 11.5 7 11.5z" /><circle cx="12" cy="10" r="2.6" /></>)],
+  ["story", "해설", I(<><path d="M12 6.5c-2-1.6-4.6-2-8-2v13c3.400 0 6 .4 8 2 2-1.600 4.600-2 8-2v-13c-3.400 0-6 .4-8 2z" /><path d="M12 6.5v13" /></>)],
   ["info", "정보", I(<><circle cx="12" cy="12" r="9" /><path d="M12 11v5.500M12 7.6h.01" /></>)],
 ];
 
@@ -55,7 +57,7 @@ export default function App() {
       </main>
 
       <motion.nav initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ ...spring, delay: 0.1 }}
-        className="glass fixed inset-x-3 bottom-[calc(var(--safe-b)+12px)] z-30 mx-auto grid max-w-[520px] grid-cols-5 gap-0.5 rounded-full p-1.5">
+        className="glass fixed inset-x-3 bottom-[calc(var(--safe-b)+12px)] z-30 mx-auto grid max-w-[560px] grid-cols-6 gap-0 rounded-full p-1.5">
         <LayoutGroup id="tabs">
           {TABS.map(([k, n, ic]) => {
             const on = C.S.view === k;

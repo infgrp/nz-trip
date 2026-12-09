@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { DAYS, FOOD, PLACES, REGION, SIGHTS } from "../data.js";
+import { GROUPS, GUIDE } from "../guide.js";
 import * as C from "../lib/core.js";
 import { HeroScene } from "../components/Background.jsx";
 import { NextCard, PackCard, PlaceRow, Timeline, Tips } from "../components/parts.jsx";
@@ -82,6 +83,7 @@ export default function Today() {
         <Card><H3>🗓️ 오늘 일정</H3><Timeline day={day} t={t} /></Card>
         <PackCard day={day} />
         {nxt && C.shift(t, day.off).getUTCHours() >= 17 && <><Tomorrow nxt={nxt} /><PackCard day={nxt} title={`🌙 내일(${nxt.label}) 챙길 것`} /></>}
+        {GROUPS.filter((g) => g.days.includes(day.key)).map((g) => <Card key={g.k}><H3>📖 오늘의 해설 · {g.n}</H3><div className="text-[15px] text-sub">{g.lead}</div><div className="mt-2 flex flex-wrap gap-1.5">{GUIDE.filter((x) => x.g === g.k).map((x) => <span key={x.n} className="rounded-full border border-line bg-white/25 px-2.5 py-1 text-[13px] font-bold">{x.em} {x.n}</span>)}</div><div className="mt-3"><Btn sm onClick={() => { C.S.storySel = g.k; C.show("story"); }}>해설 읽기</Btn></div></Card>)}
         {day.tips && <Tips title="💡 오늘의 팁" list={day.tips} />}
         {reg && <>
           <Card><Row><H3 className="!mb-0">📍 {C.S.pos ? "가까운" : REGION[reg].n} 맛집·볼거리</H3><span className="flex-1" /><Btn sm kind="soft" onClick={() => C.show("near")}>더 보기</Btn></Row>{pick.map((x) => <PlaceRow key={x.n} x={x} />)}</Card>
