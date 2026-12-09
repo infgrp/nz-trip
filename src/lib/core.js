@@ -336,3 +336,42 @@ export async function addFiles(k, files) {
   S.files = (S.files || 0) + 1; bump();
 }
 export async function delFile(id) { await idbRun("readwrite", (st) => st.delete(id)).catch(() => {}); S.files = (S.files || 0) + 1; bump(); }
+
+// ── 꾸러미 파일: 예약번호·바꾼 시각·첨부 파일을 파일 하나에 담아 가족에게 보낸다 (서버를 거치지 않는다) ──
+const allFiles = () => idbRun("readonly", (st) => st.getAll()).then((a) => a || []).catch(() => []);
+const toB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+const fromB64 = (d, type) => { const bin = atob(d), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Blob([u], { type }); };
+export async function shareBundle() {
+  const fs = await allFiles();
+  if (!fs.length) { toast("첨부한 파일이 아직 없어요. 번호만 보낼 때는 '가족에게 보내기'를 쓰세요."); return; }
+  const f = []; for (const x of fs) f.push({ k: x.k, name: x.name, type: x.type, at: x.at, d: await toB64(x.blob) });
+  const file = new File([JSON.stringify({ nzt: 1, b: book(), o: over(), f })], "nz-trip-family.txt", { type: "text/plain" });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "뉴질랜드 여행 앱 꾸러미", text: "이 파일을 저장한 뒤, 여행 앱의 정보 탭 → '받은 꾸러미 넣기'에서 고르세요." }); return; } }
+  catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  toast("꾸러미 파일(nz-trip-family.txt)을 받았어요. 이 파일을 가족 대화방에 보내세요.");
+}
+export async function importBundle(file) {
+  let d; try { d = JSON.parse(await file.text()); } catch { d = null; }
+  if (!d || d.nzt !== 1) { toast("여행 앱 꾸러미 파일이 아니에요"); return; }
+  const ok = new Set(BOOK.map((r) => r.k)), ids = new Set(EVENTS.map((e) => e.id));
+  const nb = Object.entries(d.b || {}).filter(([k, v]) => ok.has(k) && typeof v === "string" && v.length <= 60);
+  const no = Object.entries(d.o || {}).filter(([k, v]) => ids.has(k) && typeof v === "string" && !isNaN(Date.parse(v)));
+  const okType = (t) => /^image\/(png|jpeg|webp|gif|heic|heif)$/.test(t) || t === "application/pdf";   // 그림과 PDF 만 받는다
+  const have = new Set((await allFiles()).map((x) => x.k + "|" + x.name + "|" + x.blob.size));
+  const nf = (Array.isArray(d.f) ? d.f : []).filter((x) => x && ok.has(x.k) && typeof x.d === "string" && typeof x.name === "string" && okType(x.type || ""));
+  if (!nb.length && !no.length && !nf.length) { toast("꾸러미에 넣을 것이 없어요"); return; }
+  if (!confirm(`가족이 보낸 꾸러미를 이 휴대폰에 넣을까요?
+
+예약번호 ${nb.length}개, 바뀐 시각 ${no.length}개, 첨부 파일 ${nf.length}개`)) return;
+  const b = book(); nb.forEach(([k, v]) => (b[k] = v.trim())); LS.set("book", b);
+  if (no.length) { const o = over(), f = LS.get("fired", {}); no.forEach(([k, v]) => { o[k] = v; Object.keys(f).forEach((x) => x.startsWith(k + ":") && delete f[x]); }); LS.set("over", o); LS.set("fired", f); }
+  let n = 0, dup = 0;
+  for (const x of nf) {
+    let blob; try { blob = fromB64(x.d, x.type); } catch { continue; }
+    if (have.has(x.k + "|" + x.name + "|" + blob.size)) { dup++; continue; }
+    try { await idbRun("readwrite", (st) => st.put({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 8), k: x.k, name: x.name.slice(0, 120), type: x.type, at: +x.at || Date.now(), blob })); n++; } catch { /* 공간 부족 */ }
+  }
+  S.files = (S.files || 0) + 1; bump();
+  toast(`넣었어요. 첨부 파일 ${n}개${dup ? ` (이미 있던 ${dup}개는 건너뜀)` : ""}`);
+}
