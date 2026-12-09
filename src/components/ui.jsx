@@ -1,4 +1,7 @@
 // 글래스모피즘 기본 부품 (Tailwind + Framer Motion)
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import * as C from "../lib/core.js";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 
 export const cx = (...a) => a.filter(Boolean).join(" ");
@@ -69,5 +72,27 @@ export function Sheet({ open, onClose, children }) {
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+// 확인 메일 화면·티켓을 예약에 붙여 두는 칸. 파일은 이 휴대폰에만 저장된다.
+export function Attach({ k, compact }) {
+  const [list, setList] = useState([]), [big, setBig] = useState(null), ver = C.S.files || 0, inp = useRef(null);
+  useEffect(() => { let on = true, made = []; C.listFiles(k).then((a) => { if (!on) return; setList(a.map((f) => { const u = URL.createObjectURL(f.blob); made.push(u); return { ...f, u }; })); }); return () => { on = false; made.forEach((u) => URL.revokeObjectURL(u)); }; }, [k, ver]);
+  const isImg = (f) => (f.type || "").startsWith("image/");
+  return (
+    <div className={compact ? "mt-1.5" : "mt-6 text-left"}>
+      {!compact && <div className="mb-2 text-[13px] font-bold text-sub">확인 메일·티켓 첨부 (이 휴대폰에만 저장)</div>}
+      {list.length > 0 && <div className="mb-2 flex flex-wrap gap-2">{list.map((f) => (
+        <div key={f.id} className="relative">
+          {isImg(f) ? <button onClick={() => setBig(f)} className="block overflow-hidden rounded-xl border border-line"><img src={f.u} alt={f.name} className={compact ? "h-14 w-14 object-cover" : "h-24 w-24 object-cover"} /></button>
+            : <a href={f.u} target="_blank" rel="noopener" download={f.name} className={"flex flex-col items-center justify-center rounded-xl border border-line bg-white/30 px-1 text-center text-[11px] font-bold break-all " + (compact ? "h-14 w-14" : "h-24 w-24")}><span className="text-[20px]">📄</span><span className="line-clamp-2">{f.name}</span></a>}
+          <button aria-label="첨부 지우기" onClick={() => { if (confirm(`"${f.name}" 첨부를 지울까요?`)) C.delFile(f.id); }} className="absolute -top-1.5 -right-1.5 grid h-6 w-6 place-items-center rounded-full bg-bad text-[13px] font-black text-white">×</button>
+        </div>))}</div>}
+      <input ref={inp} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) C.addFiles(k, fs); }} />
+      {compact ? <button onClick={() => inp.current.click()} className="rounded-full border border-line bg-white/20 px-2.5 py-1 text-[12.5px] font-bold">📎 첨부{list.length ? ` (${list.length})` : ""}</button>
+        : <><Btn sm kind="soft" onClick={() => inp.current.click()}>📎 사진·PDF 첨부하기</Btn><div className="mt-2 text-[12.5px] text-dim">확인 메일을 화면 캡처하거나 PDF 로 저장해서 넣어 두면, 인터넷이 없어도 여기서 바로 보여 줄 수 있어요.</div></>}
+      {big && createPortal(<div className="fixed inset-0 z-[95] flex flex-col bg-black/92" onClick={() => setBig(null)}><div className="p-3 text-right"><span className="rounded-full bg-white px-4 py-2 text-[15px] font-bold text-black">닫기</span></div><div className="min-h-0 flex-1 overflow-auto"><img src={big.u} alt={big.name} className="mx-auto w-full max-w-none" /></div></div>, document.body)}
+    </div>
   );
 }

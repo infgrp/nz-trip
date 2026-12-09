@@ -319,3 +319,20 @@ export function openSheet(x) { S.sheet = x; bump(); }
 export function closeSheet() { S.sheet = null; bump(); }
 let toastH = null;
 export function toast(msg) { S.toast = { msg, id: Date.now() }; clearTimeout(toastH); toastH = setTimeout(() => { S.toast = null; bump(); }, 3200); bump(); }
+
+// ── 첨부 파일 (확인 메일 화면, 티켓 PDF) — 이 휴대폰의 IndexedDB 에만 저장 ──
+let idbP;
+const idb = () => idbP || (idbP = new Promise((res, rej) => { const q = indexedDB.open("nzt-files", 1); q.onupgradeneeded = () => q.result.createObjectStore("f", { keyPath: "id" }).createIndex("k", "k"); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }));
+const idbRun = async (mode, fn) => { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction("f", mode), q = fn(tx.objectStore("f")); tx.oncomplete = () => res(q && q.result); tx.onerror = tx.onabort = () => rej(tx.error); }); };
+export const listFiles = (k) => idbRun("readonly", (st) => st.index("k").getAll(k)).then((a) => (a || []).sort((x, y) => x.at - y.at)).catch(() => []);
+export async function addFiles(k, files) {
+  let n = 0;
+  for (const f of files) {
+    if (f.size > 25 * 1024 * 1024) { toast(`${f.name}: 25MB 가 넘어 넣지 못했어요`); continue; }
+    try { await idbRun("readwrite", (st) => st.put({ id: Date.now() + "-" + Math.random().toString(36).slice(2, 8), k, name: f.name, type: f.type, at: Date.now(), blob: f })); n++; }
+    catch { toast("저장하지 못했어요 (저장 공간을 확인해 주세요)"); }
+  }
+  if (n) { try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { /* 없어도 된다 */ } toast(`${n}개를 첨부했어요 (이 휴대폰에만)`); }
+  S.files = (S.files || 0) + 1; bump();
+}
+export async function delFile(id) { await idbRun("readwrite", (st) => st.delete(id)).catch(() => {}); S.files = (S.files || 0) + 1; bump(); }

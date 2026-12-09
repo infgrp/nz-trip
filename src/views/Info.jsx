@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ADDR, BOOK, BUDGET, FLIGHTS, MED_STEPS, PHRASES, PLACES, SOUVENIR, STAYS, TIPS } from "../data.js";
 import * as C from "../lib/core.js";
 import { Tips } from "../components/parts.jsx";
-import { Btn, Card, H3, Leg, Pill, Row, View } from "../components/ui.jsx";
+import { Attach, Btn, Card, H3, Leg, Pill, Row, View } from "../components/ui.jsx";
 import { AnimatePresence, motion } from "framer-motion";
 
 const won = (v) => "₩" + v.toLocaleString("ko-KR");
@@ -52,7 +52,7 @@ function Vault() {
     <Card>
       <H3>🔖 예약번호 보관함</H3>
       <p className="mb-2 text-[14.5px] text-sub">여기에 적은 번호는 이 휴대폰에만 저장돼요. 일정과 교통 화면에 함께 나오고, 누르면 크게 보여 줘요.</p>
-      {BOOK.map((r) => <div key={r.k} className="border-b border-line py-2.5 last:border-b-0"><Row className="flex-wrap"><label className="flex-[1_1_150px] text-[14.5px]" htmlFor={"bk-" + r.k}>{r.label}</label><input id={"bk-" + r.k} key={bk[r.k] || ""} defaultValue={bk[r.k] || ""} onBlur={(e) => { if (e.target.value.trim() !== (bk[r.k] || "")) { C.setBook(r.k, e.target.value); C.toast(e.target.value.trim() ? "저장했어요 (이 휴대폰에만)" : "지웠어요"); } }} placeholder="번호" autoCapitalize="characters" autoComplete="off" className="flex-[1_1_130px] font-bold tracking-wider" /></Row>{r.docs && <div className="mt-1.5 flex flex-wrap gap-1.5">{r.docs.map((d) => <a key={d[1]} href={d[1]} target="_blank" rel="noopener" className="gbtn rounded-full px-2.5 py-1 text-[12.5px] font-bold no-underline">{d[0]}</a>)}</div>}</div>)}
+      {BOOK.map((r) => <div key={r.k} className="border-b border-line py-2.5 last:border-b-0"><Row className="flex-wrap"><label className="flex-[1_1_150px] text-[14.5px]" htmlFor={"bk-" + r.k}>{r.label}</label><input id={"bk-" + r.k} key={bk[r.k] || ""} defaultValue={bk[r.k] || ""} onBlur={(e) => { if (e.target.value.trim() !== (bk[r.k] || "")) { C.setBook(r.k, e.target.value); C.toast(e.target.value.trim() ? "저장했어요 (이 휴대폰에만)" : "지웠어요"); } }} placeholder="번호" autoCapitalize="characters" autoComplete="off" className="flex-[1_1_130px] font-bold tracking-wider" /></Row>{r.docs && <div className="mt-1.5 flex flex-wrap gap-1.5">{r.docs.map((d) => <a key={d[1]} href={d[1]} target="_blank" rel="noopener" className="gbtn rounded-full px-2.5 py-1 text-[12.5px] font-bold no-underline">{d[0]}</a>)}</div>}<Attach k={r.k} compact /></div>)}
       <div className="mt-3.5 flex flex-wrap gap-2"><Btn sm onClick={C.doShare}>👨‍👩‍👧 가족에게 보내기</Btn></div>
       <p className="mt-2 text-[12.5px] text-dim">예약번호와 바꾼 시각을 링크 하나에 담아 보내요. 받은 사람이 그 링크로 앱을 열면 자기 휴대폰에 들어와요. 링크를 가진 사람은 번호를 볼 수 있으니 가족 대화방에만 보내세요.</p>
       <p className="mt-2 text-[12.5px] text-dim">항목 아래의 작은 버튼은 그 예약의 노션 문서(티켓·영수증)를 열어요. 노션에 로그인한 가족만 열 수 있어요.</p>

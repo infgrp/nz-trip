@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import L from "leaflet";
 import { ADDR, BOOK, PHRASES } from "../data.js";
 import * as C from "../lib/core.js";
-import { Btn, Row, Sheet } from "./ui.jsx";
+import { Attach, Btn, Row, Sheet } from "./ui.jsx";
 
 export const pinIcon = (em) => L.divIcon({ className: "", html: `<div class="pin">${em}</div>`, iconSize: [28, 28], iconAnchor: [14, 26] });
 export const meIcon = () => L.divIcon({ className: "", html: `<div class="me-dot"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] });
@@ -63,6 +63,7 @@ function EventBody({ id }) {   // 직원에게 보여 줄 화면: 예약번호(�
         : r ? <div className="mt-5 text-left"><b>예약번호가 아직 없어요</b><div className="mt-1 mb-2.5 text-[14.5px] text-sub">확인 메일이나 확인서에 있는 번호를 여기에 적어 두면, 다음부터 이 화면에 크게 나와요. 이 휴대폰에만 저장돼요.</div>
             <Row><input className="flex-1 font-bold tracking-wider" value={v} onChange={(x) => setV(x.target.value)} placeholder="예약번호" autoCapitalize="characters" autoComplete="off" /><Btn sm onClick={() => (v.trim() ? C.setBook(r.k, v) : C.toast("번호를 적어 주세요"))}>저장</Btn></Row></div>
           : <div className="mt-4 text-[14.5px] text-sub">{e.ref || ""}</div>}
+      {r && <Attach k={r.k} />}
       {r && r.docs && <div className="mt-6 text-left"><div className="mb-2 text-[13px] font-bold text-sub">티켓·영수증 보기 (노션)</div><div className="flex flex-col gap-2">{r.docs.map((d) => <Btn key={d[1]} sm kind="soft" href={d[1]} className="justify-start">{d[0]} 열기</Btn>)}</div><div className="mt-2 text-[12.5px] text-dim">노션에 로그인한 가족만 열려요. 티켓 그림은 보통 "예약·결제 문서"에 붙어 있어요.</div></div>}
     </div>
   );
