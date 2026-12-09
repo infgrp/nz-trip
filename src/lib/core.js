@@ -245,16 +245,16 @@ export function wxAdvice(v) {
 
 // ─── 환율: 하루 한 번 바뀌는 값을, 앱을 볼 때마다(3시간 지나면) 새로 받는다 ───
 export const rate = () => LS.get("rate", { v: 800, at: 0, live: false });
-export function refreshRate() {
-  const r = rate(); if (Date.now() - r.at < 3 * HOUR || !navigator.onLine) return;
+export function refreshRate() {   // 앱을 열거나 다시 볼 때마다: 30분이 지났거나 새 환율이 발표됐을 시각이면 다시 받는다
+  const r = rate(), t = Date.now(); if (!navigator.onLine || (t - r.at < 30 * MIN && !(r.next && t > r.next))) return;
   fetch("https://open.er-api.com/v6/latest/NZD", { cache: "no-store" }).then((x) => x.json()).then((j) => {
-    const k = j && j.rates && j.rates.KRW; if (k) LS.set("rate", { v: k, at: Date.now(), upd: (j.time_last_update_unix || 0) * 1000 || Date.now(), live: true });
+    const k = j && j.rates && j.rates.KRW; if (k) LS.set("rate", { v: k, at: Date.now(), upd: (j.time_last_update_unix || 0) * 1000 || Date.now(), next: (j.time_next_update_unix || 0) * 1000 + 2 * MIN, live: true });
   }).catch(() => {});
 }
 export function rateNote(r) {
   if (!r.live) return "기본값 — 인터넷에 연결되면 자동으로 받아 와요";
-  const u = r.upd || r.at, old = Math.floor((Date.now() - u) / DAY);
-  return `${md(u, 9)} 발표 환율${old >= 2 ? ` · ${old}일 전 값이에요(인터넷 연결 시 갱신)` : " · 하루 한 번 갱신"}`;
+  const old = Math.floor((Date.now() - r.at) / DAY);   // 마지막으로 받아 온 뒤 지난 날
+  return old >= 1 ? `${old}일 전에 받은 값이에요 · 인터넷에 연결되면 오늘 환율로 바뀌어요` : `오늘의 환율 · ${md(Date.now(), 9)}`;
 }
 
 // ─── 공통 조각 ───

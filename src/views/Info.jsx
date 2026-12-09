@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ADDR, BOOK, BUDGET, FLIGHTS, MED_STEPS, PHRASES, PLACES, SOUVENIR, STAYS, TIPS } from "../data.js";
 import * as C from "../lib/core.js";
 import { Tips } from "../components/parts.jsx";
@@ -23,6 +23,7 @@ function Fold({ title, children }) {   // 접었다 펴는 묶음
 function Tools() {
   const rate = C.rate(), spend = C.LS.get("spend", []), sumN = spend.reduce((s, x) => s + x.a, 0);
   const [n, setN] = useState(""), [k, setK] = useState(""), [w, setW] = useState(""), [a, setA] = useState("");
+  useEffect(() => { C.refreshRate(); }, []);
   const add = () => { const v = parseFloat(a); if (!v) { C.toast("금액을 넣어 주세요"); return; } C.LS.set("spend", [...spend, { t: C.now(), w: w.trim() || "지출", a: v }]); setW(""); setA(""); };
   return (
     <Card>
