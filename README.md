@@ -128,3 +128,5 @@ npm run dev
 | 브리즈번 | +10:00 |
 
 지도는 © OpenStreetMap, 날씨는 Open-Meteo를 씁니다.
+
+해설 사진(`public/guide/`)은 Wikimedia Commons의 자유 이용 허가 사진입니다. 사진마다 찍은 사람과 이용 허락(CC BY, CC BY-SA, 퍼블릭 도메인 등)을 사진 아래에 적었고, 목록은 `src/guide-credits.js`에 있습니다.

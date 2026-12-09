@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { GROUPS, GUIDE } from "../guide.js";
+import { CREDITS } from "../guide-credits.js";
 import * as C from "../lib/core.js";
 import { Btn, Card, Chip, H3, View } from "../components/ui.jsx";
 
@@ -9,7 +10,7 @@ const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 export const todayGroups = () => { const k = C.curDay().day.key; return GROUPS.filter((g) => g.days.includes(k)); };
 
 function Item({ x, open, onToggle, speaking, onSpeak }) {
-  const pos = C.S.pos, d = pos && x.lat ? C.hav(pos, x) : null;
+  const pos = C.S.pos, d = pos && x.lat ? C.hav(pos, x) : null, cr = (x.img && CREDITS[x.img]) || [];
   return (
     <Card>
       <button className="flex w-full items-start gap-3 text-left" onClick={onToggle} aria-expanded={open}>
@@ -25,6 +26,8 @@ function Item({ x, open, onToggle, speaking, onSpeak }) {
         {open && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
             <div className="pt-3.5">
+              {x.img && <figure className="mb-3.5"><img src={"guide/" + x.img + ".jpg"} alt={x.n} loading="lazy" width={cr[3]} height={cr[4]} className="h-auto max-h-[420px] w-full rounded-[20px] border border-line object-cover" />
+                <figcaption className="mt-1 text-[11.5px] leading-snug text-dim">{x.cap ? x.cap + " · " : ""}사진: <a className="underline" href={"https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(cr[0])} target="_blank" rel="noopener">{cr[1] || "Wikimedia Commons"}</a> · {cr[2]}</figcaption></figure>}
               {x.body.map((p, i) => <p key={i} className="mb-2.5 text-[16.5px] leading-[1.7]">{p}</p>)}
               {x.see && <div className="mt-3 rounded-[18px] border border-line bg-white/25 p-3.5"><div className="mb-1 text-[13px] font-extrabold text-sub">👀 여기서 찾아보기</div><ul className="list-disc space-y-1 pl-5 text-[15.5px] leading-[1.6]">{x.see.map((s, i) => <li key={i}>{s}</li>)}</ul></div>}
               <div className="mt-3.5 flex flex-wrap gap-2">
@@ -44,6 +47,10 @@ export default function Story() {
   const tg = todayGroups(), [g, setG] = useState(C.S.storySel || (tg[0] || GROUPS[0]).k), [open, setOpen] = useState(null), [sp, setSp] = useState(null);
   const grp = GROUPS.find((x) => x.k === g), list = GUIDE.filter((x) => x.g === g);
   useEffect(() => () => { canSpeak && speechSynthesis.cancel(); }, []);
+  useEffect(() => {   // 인터넷이 될 때 해설 사진을 모두 받아 둔다 (여행지에서 인터넷 없이도 보이게)
+    if (!navigator.onLine || !("caches" in window) || location.protocol === "file:") return;
+    (async () => { try { const c = await caches.open("nzt-guide"); for (const x of GUIDE) { if (!x.img) continue; const u = "guide/" + x.img + ".jpg"; if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); } } } catch { /* 다음에 다시 */ } })();
+  }, []);
   const pick = (k) => { C.S.storySel = k; setG(k); setOpen(null); stop(); window.scrollTo({ top: 0 }); };
   const stop = () => { canSpeak && speechSynthesis.cancel(); setSp(null); };
   const speak = (x) => {
